@@ -1,0 +1,323 @@
+# Diseño técnico — Recitales
+
+Complementa a `docs/spec.md`. Describe cómo se construye lo que ahí se pide.
+
+## 1. Arquitectura general
+
+```
+Navegador (Chrome)
+   │  https://recitales.vercel.app            ← un solo origen para el navegador
+   ▼
+Proyecto Vercel "frontend"  (root: frontend/)
+   ├─ /, /artists, /admin/...  → SPA React (index.html)
+   └─ /api/*  ──rewrite──►  Proyecto Vercel "backend" (root: backend/)
+                                 │  Express como Vercel Function (Fluid compute)
+                                 ▼
+                            MongoDB Atlas (cluster gratuito)
+```
+
+- **Monorepo** con `backend/` y `frontend/`, cada uno con su `package.json`.
+- **Dos proyectos de Vercel** conectados al mismo repositorio, cada uno con su *Root Directory*.
+- **Rewrite `/api/*`:** `frontend/vercel.json` reenvía todas las llamadas a `/api` al dominio del backend. El navegador solo habla con el dominio del frontend, así que la cookie de sesión de Better Auth es *first-party*: no hace falta CORS con credenciales ni `SameSite=None`.
+- **En desarrollo** se replica lo mismo con el proxy de Vite (`frontend/vite.config.ts`): `localhost:5173/api` → `localhost:3000/api`.
+
+### Por qué Vercel también para el backend
+
+El plan gratuito de Render apaga el servicio tras unos 15 minutos sin tráfico y tarda alrededor de un minuto en despertar. Si el docente abre la app en ese momento, la vista pública aparece vacía o con error. Vercel ejecuta Express sin configuración extra (`export default app` en `src/index.ts`) y no tiene ese problema.
+
+Consecuencias del modelo serverless:
+1. **Conexión a Mongo cacheada** (ver §6).
+2. **Sin sistema de archivos persistente:** las imágenes van a Vercel Blob (OPT-IMG, §11.4).
+3. **Atlas sin IP fija:** en *Network Access* se habilita `0.0.0.0/0`. La seguridad queda en el usuario y la contraseña de la base, que viven solo en Vercel y en el `.env` local.
+4. **Límite de duración por request:** irrelevante para el CRUD; en el agente LLM se acota con pocos pasos y sin streaming (§11.6).
+
+## 2. Stack
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Node.js 22+, Express 5, TypeScript (ESM), Mongoose, Zod |
+| Base de datos | MongoDB Atlas |
+| Autenticación | Better Auth con adaptador de MongoDB y plugin `admin` |
+| Frontend | React, Vite, TypeScript, React Router (modo declarativo), React Hook Form, Zod, Tailwind CSS |
+| Estado global | Redux Toolkit + RTK Query |
+| Despliegue | Vercel (dos proyectos) |
+
+## 3. Estructura de carpetas
+
+```
+backend/src/
+  index.ts              ← crea la app Express, export default (Vercel) y listen (local)
+  config/env.ts         ← lectura de variables de entorno
+  config/db.ts          ← conexión Mongoose cacheada
+  lib/auth.ts           ← instancia de Better Auth (sábado)
+  middlewares/          ← connectDb, errorHandler, requireAuth, requireAdmin, validate
+  models/               ← artist.model.ts (A), event.model.ts (B)
+  schemas/              ← esquemas Zod de entrada: artist.schema.ts, event.schema.ts
+  controllers/          ← artists.controller.ts, events.controller.ts
+  routes/               ← index.ts (router /api), artists.routes.ts, events.routes.ts
+  utils/httpError.ts    ← error con código HTTP
+
+frontend/src/
+  main.tsx, App.tsx     ← providers y mapa de rutas
+  app/                  ← store, api (RTK Query), hooks tipados
+  features/artists/     ← artistsApi.ts (injectEndpoints), formularios, tablas (A)
+  features/events/      ← eventsApi.ts, formularios, tablas (B)
+  features/auth/        ← cliente Better Auth, guards, login/registro
+  components/           ← Layout, ConfirmModal, Pagination…
+  pages/                ← vistas públicas y admin
+```
+
+## 4. Modelos de datos
+
+### 4.1 `artists` (integrante A)
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `name` | string | Requerido, 2–100 caracteres, recortado. |
+| `genre` | string (enum) | `rock`, `pop`, `electronica`, `folklore`, `urbano`, `jazz`, `otro`. |
+| `debutYear` | number | Entero, entre 1900 y el año actual. |
+| `international` | boolean | Por defecto `false`. |
+| `imageUrl` | string | URL válida; opcional. |
+| `active` | boolean | Por defecto `true`. Baja lógica. |
+| `createdAt` / `updatedAt` | Date | `timestamps: true` de Mongoose. |
+
+### 4.2 `events` (integrante B)
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `name` | string | Requerido, 2–120 caracteres. |
+| `date` | Date | Requerida. En el alta, debe ser futura. |
+| `ticketPrice` | number | ≥ 0. |
+| `soldOut` | boolean | Por defecto `false`. |
+| `posterUrl` | string | URL válida; opcional. |
+| `artist` | ObjectId → `artists` | Requerido; debe existir y estar activo. |
+| `active` | boolean | Por defecto `true`. Baja lógica. |
+| `createdAt` / `updatedAt` | Date | `timestamps: true`. |
+
+Los dos modelos superan el mínimo de 4 atributos y 3 tipos (texto, número, fecha, booleano).
+
+### 4.3 Autenticación (no cuentan como modelos propios)
+
+Las colecciones `user`, `session`, `account` y `verification` las crea Better Auth. El plugin `admin` agrega a `user` los campos `role` (por defecto `user`), `banned`, etc.
+
+## 5. Contrato de la API
+
+Prefijo común: `/api`. Respuestas en JSON. Los errores tienen la forma:
+
+```json
+{ "error": "Datos inválidos", "details": [{ "field": "name", "message": "Requerido" }] }
+```
+
+### 5.1 Recursos `artists` y `events`
+
+El contrato es idéntico para los dos; se muestra con `<recurso>`.
+
+| Método | Ruta | Acceso | Éxito | Errores |
+|---|---|---|---|---|
+| GET | `/api/<recurso>` | Público | 200 | 400 (query inválida) |
+| GET | `/api/<recurso>/:id` | Público | 200 | 400 (id mal formado), 404 |
+| POST | `/api/<recurso>` | admin | **201** + documento creado | 400, 401, 403 |
+| PATCH | `/api/<recurso>/:id` | admin | 200 + documento actualizado | 400, 401, 403, 404 |
+| PATCH | `/api/<recurso>/:id/deactivate` | admin | 200 (baja lógica: `active: false`) | 401, 403, 404 |
+| PATCH | `/api/<recurso>/:id/activate` | admin | 200 (reactivar) | 401, 403, 404 |
+| DELETE | `/api/<recurso>/:id` | admin | **204** (baja física) | 401, 403, 404, 409 |
+
+**Parámetros de listado:**
+- `page`, `limit` (opcional OPT-PAG): por defecto `page=1`, `limit=10`, máximo `limit=50`.
+- `artists`: `genre`, `q` (búsqueda por nombre).
+- `events`: `from`, `to` (rango de fechas), `artist` (id). Orden por `date` ascendente.
+- `includeInactive=true`: **solo admin**. Sin ese parámetro, el listado devuelve únicamente `active: true`. Si lo envía alguien sin sesión → 401; con rol `user` → 403.
+
+**Respuesta de listado:**
+```json
+{ "data": [ ... ], "page": 1, "limit": 10, "total": 42, "totalPages": 5 }
+```
+
+`GET /api/events` y `GET /api/events/:id` devuelven `artist` populado con `{ _id, name, genre, imageUrl }`.
+
+### 5.2 Reglas de baja
+
+| Acción | Regla |
+|---|---|
+| Baja lógica | Siempre permitida. El registro desaparece de la vista pública pero sigue en el panel admin. |
+| Baja física | Solo si el registro ya está inactivo. Si está activo → **409** con mensaje "Primero dalo de baja". |
+| Baja física de un artista con eventos | Bloqueada con **409**: "El artista tiene N eventos asociados". |
+| Alta o edición de evento con artista inactivo | **400**: "El artista seleccionado no está activo". |
+
+> 409 no figura en la lista de la consigna, pero es el código correcto para un conflicto de estado; los obligatorios (201, 400, 401, 403, 404) se usan donde corresponde.
+
+### 5.3 Autenticación
+
+| Ruta | Responsable |
+|---|---|
+| `/api/auth/*` | Handler de Better Auth (registro, login, logout, sesión, plugin admin). |
+
+Middlewares propios:
+- **`requireAuth`**: obtiene la sesión con `auth.api.getSession({ headers })`. Sin sesión → **401**. Guarda `req.user` y `req.session`.
+- **`requireAdmin`**: usa `requireAuth` y verifica `req.user.role === "admin"`. Si no → **403**.
+
+Notas de integración (verificar contra la documentación de Better Auth al implementar):
+- El handler de Better Auth se monta **antes** de `express.json()`.
+- `baseURL` = URL pública del **frontend** (porque `/api` llega a través del rewrite).
+- `trustedOrigins` incluye la URL del frontend.
+- Plugin `admin` con `defaultRole: "user"`.
+- El primer admin se crea con un script de seed (`npm run seed`) que promueve un usuario de prueba.
+
+### 5.4 Salud
+
+`GET /api/health` → 200 `{ status: "ok", db: "connected" }` o 503 si Atlas no responde. Sirve para verificar cada deploy.
+
+### 5.5 Endpoints de los opcionales
+
+| Método y ruta | Acceso | Opcional | Detalle |
+|---|---|---|---|
+| `GET /api/docs`, `GET /api/docs.json` | Público | OPT-SWG | UI y spec Swagger 2.0 (§11.3). |
+| `POST /api/uploads` | admin | OPT-IMG | Sube una imagen a Vercel Blob → 201 `{ url }` (§11.4). |
+| `/api/auth/admin/*` | admin | OPT-SES | Endpoints del plugin `admin` de Better Auth (§11.2). |
+| `/api/auth/sign-in/social`, `/api/auth/callback/google` | Público | OPT-GOO | Flujo OAuth de Google (§11.5). |
+| `POST /api/agent` | Público con rate limit | OPT-LLM | Agente con herramientas → `{ reply }` (§11.6). |
+
+## 6. Conexión a MongoDB en Vercel
+
+`backend/src/config/db.ts` guarda la conexión y la promesa en curso en `globalThis`. Cada instancia de la función conecta una vez y reutiliza la conexión en los requests siguientes. Si la conexión falla, se limpia la promesa para reintentar en el próximo request. El middleware `ensureDbConnection` garantiza la conexión antes de llegar a los controladores.
+
+## 7. Validación
+
+- **Backend:** un esquema Zod por operación (`createArtistSchema`, `updateArtistSchema = create.partial()`, `listArtistsQuerySchema`). Un middleware `validate(schema)` parsea `req.body`/`req.query`; un `ZodError` lo convierte el `errorHandler` en 400 con un mensaje por campo.
+- **Frontend:** React Hook Form con `zodResolver`, usando esquemas equivalentes. Los errores se muestran debajo de cada campo.
+- Un `:id` mal formado produce `CastError` de Mongoose y se responde 400.
+
+## 8. Frontend
+
+### 8.1 Rutas
+
+| Ruta | Acceso | Contenido | Responsable |
+|---|---|---|---|
+| `/` | Público | Cartelera de próximos eventos activos | B |
+| `/events/:id` | Público | Detalle del evento con su artista | B |
+| `/artists` | Público | Lista de artistas activos | A |
+| `/artists/:id` | Público | Detalle del artista y sus eventos | A |
+| `/login` | Público | Inicio de sesión | B |
+| `/register` | Público | Registro | B |
+| `/admin` | admin | Inicio del panel | B |
+| `/admin/artists` | admin | CRUD de artistas | A |
+| `/admin/events` | admin | CRUD de eventos | B |
+| `/admin/users` | admin | Usuarios y roles (OPT-SES) | A |
+| `/admin/users/:id/sessions` | admin | Sesiones activas de un usuario (OPT-SES) | B |
+| `/asistente` | Público | Chat con el agente LLM (OPT-LLM) | B |
+
+**Guards:**
+- `RequireAuth`: sin sesión → `<Navigate to="/login" state={{ from }} />`.
+- `RequireAdmin`: con sesión pero rol `user` → pantalla "Sin permisos" (o redirección a `/`).
+- Logout → `authClient.signOut()` y navegación a `/`.
+
+### 8.2 Estado
+
+- RTK Query (`app/api.ts`) con `baseUrl: "/api"` y `credentials: "include"`.
+- Cada integrante agrega sus endpoints con `api.injectEndpoints` en `features/<modelo>/<modelo>Api.ts`.
+- Tags `Artist` y `Event`: las mutaciones invalidan los tags, así la vista pública y el panel se actualizan solos (RQ-FE-5).
+- La sesión se obtiene con el cliente de Better Auth (`useSession`) y se expone a los guards.
+
+### 8.3 Componentes compartidos
+
+- `ConfirmModal`: título, mensaje y botones *Cancelar* y *Confirmar*; se usa en toda baja lógica y física (RQ-FE-6).
+- `Pagination` (OPT-PAG).
+- `FormField`: input con etiqueta y mensaje de error.
+
+## 9. Flujo de datos de punta a punta (guía para el coloquio)
+
+Ejemplo: el admin crea un artista.
+
+1. **Formulario:** `ArtistForm` (React Hook Form + `zodResolver(createArtistSchema)`) valida en el cliente.
+2. **Estado:** al enviar se llama a la mutación `useCreateArtistMutation` de RTK Query.
+3. **Ruta (frontend → backend):** `POST /api/artists` sale al dominio del frontend; Vercel lo reenvía al backend con la cookie de sesión.
+4. **Middlewares:** `ensureDbConnection` → `requireAdmin` (sesión de Better Auth; 401/403) → `validate(createArtistSchema)` (400).
+5. **Controlador:** `artistsController.create` llama a `Artist.create(req.body)` y responde **201**.
+6. **Base de datos:** Mongoose inserta el documento en la colección `artists` de Atlas.
+7. **Vuelta:** RTK Query invalida el tag `Artist`; el listado del panel y la vista pública `/artists` se vuelven a pedir y muestran el nuevo registro.
+
+El recorrido de `events` es igual, con la validación extra de que el artista exista y esté activo.
+
+## 10. Variables de entorno
+
+| Variable | Dónde | Descripción |
+|---|---|---|
+| `PORT` | backend (local) | Puerto del servidor local. En Vercel no se usa. |
+| `MONGODB_URI` | backend | Cadena de conexión de Atlas. **Secreta.** |
+| `BETTER_AUTH_SECRET` | backend | Secreto para firmar sesiones. **Secreto.** |
+| `BETTER_AUTH_URL` | backend | URL pública por la que se accede a la API (la del frontend en producción). |
+| `FRONTEND_URL` | backend | Origen confiable del frontend. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | backend | Credenciales OAuth de Google (OPT-GOO). **Secretos.** |
+| `BLOB_READ_WRITE_TOKEN` | backend | Token del store de Vercel Blob (OPT-IMG). Lo crea Vercel al conectar el store. **Secreto.** |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | backend | API key del proveedor del agente LLM (OPT-LLM). **Secreta.** |
+| `VITE_DEV_API_TARGET` | frontend (local) | Destino del proxy de Vite en desarrollo. |
+
+La URL del backend para el rewrite de producción está en `frontend/vercel.json` (no es secreta).
+
+## 11. Opcionales
+
+La meta es 10: los seis opcionales se implementan y **cada integrante tiene PRs propios en cada uno** (reparto en `docs/tasks.md`). Ninguno se mergea antes de que los obligatorios funcionen en producción.
+
+### 11.1 OPT-PAG — Paginación (individual: A en `artists`, B en `events`)
+
+- **Backend:** `GET /api/<recurso>?page=&limit=`. Por defecto `page=1`, `limit=10`; máximo `limit=50`. Se validan con Zod (enteros positivos → 400 si no).
+- **Respuesta:** `{ items, page, limit, total, totalPages }`. `total` sale de `countDocuments` con el mismo filtro; `items` de `.find(filtro).sort(...).skip((page-1)*limit).limit(limit)`.
+- **Frontend:** el endpoint de RTK Query recibe `{ page, limit }` como argumento (cada página queda en su propia caché). Componente compartido `Pagination` (anterior/siguiente y número de página), usado en la vista pública y en el panel.
+- **Verificación:** `?page=2&limit=5` devuelve los registros 6 a 10; los controles navegan en los dos listados.
+
+### 11.2 OPT-SES — Panel de sesiones y permisos (grupal; solo rol `admin`)
+
+Se apoya en el plugin `admin` de Better Auth, que ya se configura en PR-04 para los roles. Sus endpoints viven bajo `/api/auth/admin/*` y el plugin rechaza a quien no sea admin.
+
+- **Cliente:** `createAuthClient({ plugins: [adminClient()] })`, con `adminClient` importado de `better-auth/client/plugins`.
+- **Métodos usados:**
+  - `authClient.admin.listUsers({ query: { limit, offset, searchValue?, searchField? } })` → `{ users, total }`.
+  - `authClient.admin.setRole({ userId, role: "user" | "admin" })`.
+  - `authClient.admin.listUserSessions({ userId })`.
+  - `authClient.admin.revokeUserSession({ sessionToken })` y `authClient.admin.revokeUserSessions({ userId })`.
+- **Pantallas:**
+  - `/admin/users` (A): tabla de usuarios con búsqueda por email, paginada con `limit/offset`, y selector de rol con `ConfirmModal`.
+  - `/admin/users/:id/sessions` (B): sesiones activas del usuario (fecha de creación, expiración, IP, user agent) con botones "Revocar" y "Revocar todas", ambos con `ConfirmModal`.
+- **Reglas:** el admin no puede quitarse su propio rol ni revocar su sesión actual desde la tabla (evita quedar afuera); el botón aparece deshabilitado.
+- **Verificación:** cambiar el rol de un usuario de prueba y comprobar en Atlas; revocar una sesión y comprobar que esa sesión ya no accede a rutas privadas (401).
+
+### 11.3 OPT-SWG — API documentada con Swagger 2.0 (grupal)
+
+- **Librería:** `swagger-ui-express` (+ `@types/swagger-ui-express`).
+- **Spec escrita a mano** en `backend/src/docs/swagger.ts` como objeto tipado con `"swagger": "2.0"`, `basePath: "/api"`, `definitions` para `Artist`, `Event`, `Paginated*` y `Error`. **No** se usa un generador que produzca OpenAPI 3: la consigna pide 2.0.
+  - A: `info`, `definitions` comunes, `health`, autenticación (`/auth/sign-up/email`, `/auth/sign-in/email`, `/auth/sign-out`, `/auth/get-session`) y `artists`.
+  - B: todos los endpoints de `events`.
+- **Rutas:** `GET /api/docs.json` devuelve la spec cruda; `app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(spec))` sirve la UI.
+- **Riesgo en Vercel:** si los archivos estáticos de Swagger UI no se sirven bien desde la función, se pasa a cargar CSS/JS desde un CDN con las opciones `customCssUrl` / `customJs` de `setup`, o a una página HTML mínima que use `swagger-ui-dist` desde CDN apuntando a `/api/docs.json`.
+- **Seguridad:** los endpoints protegidos declaran `securityDefinitions` con la cookie de sesión y sus respuestas 401/403.
+- **Verificación:** `https://<frontend>/api/docs` carga; cada endpoint del contrato (§5) figura con sus códigos de respuesta.
+
+### 11.4 OPT-IMG — Imágenes en almacenamiento externo (individual: A `imageUrl`, B `posterUrl`)
+
+- **Servicio:** Vercel Blob, store público conectado al proyecto backend. Variable `BLOB_READ_WRITE_TOKEN` (en Vercel se crea al conectar el store; en local se copia al `.env`).
+- **Endpoint (A):** `POST /api/uploads` → `requireAdmin` → `multer` con `memoryStorage` y `limits.fileSize = 4 MB` → valida `mimetype` (`image/jpeg`, `image/png`, `image/webp`; si no, 400) → `put("<carpeta>/<nombre>", buffer, { access: "public", addRandomSuffix: true, contentType })` de `@vercel/blob` → responde **201** `{ url }`.
+- **Límite:** las Vercel Functions aceptan cuerpos de hasta **4.5 MB**; por eso el máximo de 4 MB. Una imagen más grande devuelve 400 con mensaje claro (Vercel devolvería 413 si se pasa del límite de la plataforma).
+- **Persistencia:** en Mongo solo se guarda la URL (`imageUrl` / `posterUrl`), que se valida como URL. El archivo nunca toca el disco ni la base.
+- **Frontend:** campo de archivo en el formulario; al elegir una imagen se sube a `/api/uploads`, se muestra la vista previa y la URL devuelta se asigna al campo del formulario antes de guardar.
+- **Verificación:** la URL guardada en Atlas apunta a `*.blob.vercel-storage.com` y la imagen se ve en la vista pública.
+
+### 11.5 OPT-GOO — Inicio de sesión con Google (grupal)
+
+- **Backend (A):** en la configuración de Better Auth, `socialProviders.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }`. El callback por defecto es `/api/auth/callback/google` sobre `BETTER_AUTH_URL`, que en producción es la URL del **frontend** (por el rewrite). Los usuarios nuevos reciben `role: "user"` por el `defaultRole` del plugin `admin`.
+- **Google Cloud Console:** *Authorized redirect URIs* exactas: `https://<frontend>.vercel.app/api/auth/callback/google` y `http://localhost:5173/api/auth/callback/google`.
+- **Frontend (B):** botón "Ingresar con Google" en login y registro → `authClient.signIn.social({ provider: "google", callbackURL: "/", errorCallbackURL: "/login?error=google" })`. `/login` lee `error` de la query y muestra un mensaje visible.
+- **Verificación:** en producción, una cuenta de Google nueva inicia sesión y aparece en Atlas con rol `user`.
+
+### 11.6 OPT-LLM — Agente LLM integrado (grupal)
+
+- **Librerías:** Vercel AI SDK (`ai`) + proveedor `@ai-sdk/google` (Gemini, tiene cuota gratuita). **Decisión a confirmar:** proveedor y modelo; cambiarlo solo implica otro paquete `@ai-sdk/*` y otra variable de entorno.
+- **Endpoint (A):** `POST /api/agent` con cuerpo `{ messages: [{ role, content }] }` (validado con Zod, máximo ~20 mensajes y 2000 caracteres cada uno). Usa `generateText({ model, system, messages, tools, stopWhen: isStepCount(5) })` y responde `{ reply }`.
+  - **Herramientas** (con `tool({ description, inputSchema: z.object(...), execute })`), que consultan Mongo con los mismos filtros que la vista pública (solo registros activos):
+    - A: `searchArtists({ name?, genre?, international? })` y `getArtistDetail({ id })`.
+    - B: `searchEvents({ artistName?, genre?, from?, to?, maxPrice? })`.
+  - **Prompt de sistema:** responder en español, solo sobre la cartelera, usando las herramientas y sin inventar datos.
+  - **Acceso:** público (como la cartelera) con rate limit simple en memoria por IP (por ejemplo 10 pedidos por minuto → 429); alternativa a definir: exigir sesión (`requireAuth`).
+  - **Errores:** si el proveedor falla o no hay API key, 503 con mensaje claro.
+- **Frontend (B):** página `/asistente` con historial de mensajes, input, estado "pensando…" y manejo de errores; mutación `useAskAgentMutation` de RTK Query.
+- **Duración:** el límite de tiempo por request de Vercel alcanza para un `generateText` de pocos pasos; no se usa streaming para mantenerlo simple.
+- **Verificación:** "¿qué recitales de rock hay este mes?" responde con eventos reales de la base.
