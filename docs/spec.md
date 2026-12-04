@@ -8,6 +8,8 @@ Este documento traduce la consigna del Trabajo Práctico Final de Metodologías 
 
 La nota es individual: cumplir **todos** los obligatorios da 4; cada opcional suma +1 al integrante que lo acredite con Pull Requests propios, hasta 10.
 
+**Meta del grupo: 10 para los dos integrantes.** Se implementan los 6 opcionales y cada integrante tiene PRs propios en cada uno (reparto en `docs/tasks.md`).
+
 ---
 
 ## 1. Requisitos obligatorios
@@ -96,18 +98,18 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 
 ## 3. Requisitos opcionales (consigna 5)
 
-Cada uno suma +1 a quien lo acredite con PRs propios. Los marcados como **grupales** dan el punto a cada integrante con PRs en su implementación, así que conviene que ambos aporten al menos un PR.
+Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega a 10. Cada uno suma +1 a quien lo acredite con PRs propios. Los **grupales** dan el punto solo a cada integrante con PRs en su implementación, así que **ambos integrantes tienen al menos un PR en cada opcional**. El diseño técnico está en `docs/design.md` §11.
 
-| Prioridad | ID | Opcional | Alcance | Criterio de aceptación |
+| ID | Opcional | Alcance | PRs (A / B) | Criterio de aceptación |
 |---|---|---|---|---|
-| 1 | OPT-PAG | Paginación | Individual (por modelo) | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. |
-| 2 | OPT-SES | Panel de sesiones y permisos | Grupal | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. |
-| 3 | OPT-SWG | API documentada con Swagger **2.0** | Grupal | Especificación de todos los endpoints servida desde el backend (por ejemplo `/api/docs`). Ojo: 2.0, no OpenAPI 3. |
-| 4 | OPT-GOO | Inicio de sesión con Google | Grupal | Funciona en producción con la URL de callback del deploy. |
-| 5 | OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | Subida a un almacenamiento de objetos (por ejemplo Vercel Blob); en la base solo se guarda la URL. |
-| 6 | OPT-LLM | Agente LLM integrado | Grupal | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. |
+| OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. |
+| OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. |
+| OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. |
+| OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. |
+| OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. |
+| OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. |
 
-**Regla:** ningún opcional se empieza antes de que todos los obligatorios funcionen en producción.
+**Regla:** ningún opcional se mergea antes de que todos los obligatorios funcionen en producción. Si el plazo obliga a recortar, el orden es OPT-LLM y después OPT-GOO (`docs/tasks.md`, "Riesgos y plan de recorte"); nunca se recorta un obligatorio.
 
 ---
 
@@ -144,7 +146,7 @@ Cada uno suma +1 a quien lo acredite con PRs propios. Los marcados como **grupal
 
 ## 6. Lista de verificación previa a la entrega (consigna 7)
 
-Se corre completa en producción, en Chrome, el lunes 7/12.
+Se corre en producción, en Chrome: la parte obligatoria el domingo 6/12 a la noche y completa, con opcionales, el martes 8/12 antes de enviar el correo.
 
 - [ ] Registro, inicio y cierre de sesión funcionan en producción.
 - [ ] Un usuario recién registrado recibe el rol `user`.
@@ -153,6 +155,7 @@ Se corre completa en producción, en Chrome, el lunes 7/12.
 - [ ] Todos los cambios entraron por PR con descripción.
 - [ ] `git log --all -- "*.env"` no devuelve resultados.
 - [ ] La vista pública tiene datos de ejemplo en los dos modelos.
+- [ ] Cada opcional verificado en producción según su criterio de aceptación (§3 y checklist de `docs/tasks.md`).
 
 ### Correo de entrega
 
