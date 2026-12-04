@@ -1,0 +1,126 @@
+# Recitales
+
+> Nombre provisorio.
+
+Aplicación web full stack para consultar y administrar una cartelera de eventos y recitales. El público puede ver los próximos eventos y los artistas que se presentan, sin necesidad de registrarse. Los administradores gestionan artistas y eventos desde un panel privado: alta, modificación, baja lógica y baja física.
+
+Trabajo Práctico Final de **Metodologías y Desarrollos Web** — Universidad Abierta Interamericana, turno mañana, ciclo 2026.
+
+- **Aplicación:** TODO — URL del frontend desplegado
+- **API:** TODO — URL del backend desplegado
+
+## Integrantes
+
+| Integrante | Modelo a cargo |
+|---|---|
+| TODO — Apellido, Nombre | `artists` (artistas) |
+| TODO — Apellido, Francisco | `events` (eventos) |
+
+## Stack tecnológico
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Node.js, Express 5, TypeScript, Mongoose, Zod |
+| Base de datos | MongoDB Atlas |
+| Autenticación | Better Auth (plugin `admin` para roles) |
+| Frontend | React, Vite, TypeScript, React Router, React Hook Form, Zod, Tailwind CSS |
+| Estado global | Redux Toolkit y RTK Query |
+| Despliegue | Vercel (frontend y backend como proyectos separados) |
+
+## Arquitectura
+
+El repositorio es un monorepo con dos paquetes independientes:
+
+- **`backend/`** — API REST en Express. En producción se ejecuta como función de Vercel; en local, como servidor Node.
+- **`frontend/`** — SPA en React.
+
+En producción, el navegador solo se comunica con el dominio del frontend. Vercel reenvía todas las rutas `/api/*` al backend (ver `frontend/vercel.json`), lo que mantiene la cookie de sesión en el mismo origen. En desarrollo, el proxy de Vite cumple la misma función.
+
+```
+Navegador → Frontend (Vercel) ──/api/*──► Backend (Vercel) ──► MongoDB Atlas
+```
+
+El detalle del diseño, el contrato de la API y los modelos están en [`docs/design.md`](docs/design.md). Los requisitos, en [`docs/spec.md`](docs/spec.md).
+
+## Requisitos previos
+
+- Node.js 22 o superior y npm.
+- Una base de datos en MongoDB Atlas (o una instancia local de MongoDB).
+- Git.
+
+## Instalación y ejecución local
+
+1. Clonar el repositorio:
+
+   ```bash
+   git clone TODO-url-del-repositorio
+   cd tp-final-mdw
+   ```
+
+2. Configurar y levantar el backend:
+
+   ```bash
+   cd backend
+   cp .env.example .env    # completar los valores reales
+   npm install
+   npm run dev             # http://localhost:3000/api/health
+   ```
+
+3. En otra terminal, configurar y levantar el frontend:
+
+   ```bash
+   cd frontend
+   cp .env.example .env
+   npm install
+   npm run dev             # http://localhost:5173
+   ```
+
+4. Abrir `http://localhost:5173`. La página de inicio muestra el estado de la conexión con la API.
+
+### Scripts disponibles
+
+| Paquete | Script | Descripción |
+|---|---|---|
+| backend | `npm run dev` | Servidor con recarga automática. |
+| backend | `npm run build` | Compila TypeScript a `dist/`. |
+| backend | `npm run typecheck` | Verifica tipos sin compilar. |
+| frontend | `npm run dev` | Servidor de desarrollo de Vite. |
+| frontend | `npm run build` | Verifica tipos y genera el build de producción. |
+| frontend | `npm run typecheck` | Verifica tipos sin compilar. |
+
+## Variables de entorno
+
+Los archivos `.env` **no se versionan**. Cada paquete incluye un `.env.example` con todas las variables y valores ficticios.
+
+### Backend (`backend/.env`)
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `PORT` | No | Puerto del servidor local (por defecto `3000`). En Vercel no se usa. |
+| `MONGODB_URI` | Sí | Cadena de conexión de MongoDB Atlas, con usuario y contraseña. |
+| `BETTER_AUTH_SECRET` | Sí | Secreto aleatorio para firmar las sesiones. Se genera con `openssl rand -base64 32`. |
+| `BETTER_AUTH_URL` | Sí | URL pública por la que se accede a la API. En producción es la URL del frontend, porque `/api` se reenvía desde ahí. |
+| `FRONTEND_URL` | Sí | Origen del frontend considerado confiable. |
+| `GOOGLE_CLIENT_ID` | No | Solo si se habilita el inicio de sesión con Google. |
+| `GOOGLE_CLIENT_SECRET` | No | Solo si se habilita el inicio de sesión con Google. |
+
+### Frontend (`frontend/.env`)
+
+| Variable | Obligatoria | Descripción |
+|---|---|---|
+| `VITE_DEV_API_TARGET` | No | URL del backend para el proxy de Vite en desarrollo (por defecto `http://localhost:3000`). |
+
+## Despliegue
+
+Ambos paquetes se despliegan en Vercel como proyectos separados del mismo repositorio:
+
+| Proyecto | Root Directory | Variables |
+|---|---|---|
+| Backend | `backend/` | Las de `backend/.env.example`. |
+| Frontend | `frontend/` | Ninguna; la URL del backend se configura en `frontend/vercel.json`. |
+
+En MongoDB Atlas, el acceso de red debe permitir `0.0.0.0/0`, porque Vercel no usa IPs fijas.
+
+## Usuarios de prueba
+
+TODO — se completan cuando esté cargado el seed (uno con rol `admin` y uno con rol `user`).
