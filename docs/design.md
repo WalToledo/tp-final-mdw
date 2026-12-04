@@ -27,9 +27,9 @@ El plan gratuito de Render apaga el servicio tras unos 15 minutos sin tráfico y
 
 Consecuencias del modelo serverless:
 1. **Conexión a Mongo cacheada** (ver §6).
-2. **Sin sistema de archivos persistente:** las imágenes, si se implementan, van a Vercel Blob u otro almacenamiento de objetos.
+2. **Sin sistema de archivos persistente:** las imágenes van a Vercel Blob (OPT-IMG, §11.4).
 3. **Atlas sin IP fija:** en *Network Access* se habilita `0.0.0.0/0`. La seguridad queda en el usuario y la contraseña de la base, que viven solo en Vercel y en el `.env` local.
-4. **Límite de duración por request:** irrelevante para el CRUD; solo podría importar en el agente LLM.
+4. **Límite de duración por request:** irrelevante para el CRUD; en el agente LLM se acota con pocos pasos y sin streaming (§11.6).
 
 ## 2. Stack
 
@@ -167,6 +167,16 @@ Notas de integración (verificar contra la documentación de Better Auth al impl
 
 `GET /api/health` → 200 `{ status: "ok", db: "connected" }` o 503 si Atlas no responde. Sirve para verificar cada deploy.
 
+### 5.5 Endpoints de los opcionales
+
+| Método y ruta | Acceso | Opcional | Detalle |
+|---|---|---|---|
+| `GET /api/docs`, `GET /api/docs.json` | Público | OPT-SWG | UI y spec Swagger 2.0 (§11.3). |
+| `POST /api/uploads` | admin | OPT-IMG | Sube una imagen a Vercel Blob → 201 `{ url }` (§11.4). |
+| `/api/auth/admin/*` | admin | OPT-SES | Endpoints del plugin `admin` de Better Auth (§11.2). |
+| `/api/auth/sign-in/social`, `/api/auth/callback/google` | Público | OPT-GOO | Flujo OAuth de Google (§11.5). |
+| `POST /api/agent` | Público con rate limit | OPT-LLM | Agente con herramientas → `{ reply }` (§11.6). |
+
 ## 6. Conexión a MongoDB en Vercel
 
 `backend/src/config/db.ts` guarda la conexión y la promesa en curso en `globalThis`. Cada instancia de la función conecta una vez y reutiliza la conexión en los requests siguientes. Si la conexión falla, se limpia la promesa para reintentar en el próximo request. El middleware `ensureDbConnection` garantiza la conexión antes de llegar a los controladores.
@@ -192,6 +202,9 @@ Notas de integración (verificar contra la documentación de Better Auth al impl
 | `/admin` | admin | Inicio del panel | B |
 | `/admin/artists` | admin | CRUD de artistas | A |
 | `/admin/events` | admin | CRUD de eventos | B |
+| `/admin/users` | admin | Usuarios y roles (OPT-SES) | A |
+| `/admin/users/:id/sessions` | admin | Sesiones activas de un usuario (OPT-SES) | B |
+| `/asistente` | Público | Chat con el agente LLM (OPT-LLM) | B |
 
 **Guards:**
 - `RequireAuth`: sin sesión → `<Navigate to="/login" state={{ from }} />`.
@@ -234,7 +247,77 @@ El recorrido de `events` es igual, con la validación extra de que el artista ex
 | `BETTER_AUTH_SECRET` | backend | Secreto para firmar sesiones. **Secreto.** |
 | `BETTER_AUTH_URL` | backend | URL pública por la que se accede a la API (la del frontend en producción). |
 | `FRONTEND_URL` | backend | Origen confiable del frontend. |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | backend | Solo si se implementa OPT-GOO. **Secretos.** |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | backend | Credenciales OAuth de Google (OPT-GOO). **Secretos.** |
+| `BLOB_READ_WRITE_TOKEN` | backend | Token del store de Vercel Blob (OPT-IMG). Lo crea Vercel al conectar el store. **Secreto.** |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | backend | API key del proveedor del agente LLM (OPT-LLM). **Secreta.** |
 | `VITE_DEV_API_TARGET` | frontend (local) | Destino del proxy de Vite en desarrollo. |
 
 La URL del backend para el rewrite de producción está en `frontend/vercel.json` (no es secreta).
+
+## 11. Opcionales
+
+La meta es 10: los seis opcionales se implementan y **cada integrante tiene PRs propios en cada uno** (reparto en `docs/tasks.md`). Ninguno se mergea antes de que los obligatorios funcionen en producción.
+
+### 11.1 OPT-PAG — Paginación (individual: A en `artists`, B en `events`)
+
+- **Backend:** `GET /api/<recurso>?page=&limit=`. Por defecto `page=1`, `limit=10`; máximo `limit=50`. Se validan con Zod (enteros positivos → 400 si no).
+- **Respuesta:** `{ items, page, limit, total, totalPages }`. `total` sale de `countDocuments` con el mismo filtro; `items` de `.find(filtro).sort(...).skip((page-1)*limit).limit(limit)`.
+- **Frontend:** el endpoint de RTK Query recibe `{ page, limit }` como argumento (cada página queda en su propia caché). Componente compartido `Pagination` (anterior/siguiente y número de página), usado en la vista pública y en el panel.
+- **Verificación:** `?page=2&limit=5` devuelve los registros 6 a 10; los controles navegan en los dos listados.
+
+### 11.2 OPT-SES — Panel de sesiones y permisos (grupal; solo rol `admin`)
+
+Se apoya en el plugin `admin` de Better Auth, que ya se configura en PR-04 para los roles. Sus endpoints viven bajo `/api/auth/admin/*` y el plugin rechaza a quien no sea admin.
+
+- **Cliente:** `createAuthClient({ plugins: [adminClient()] })`, con `adminClient` importado de `better-auth/client/plugins`.
+- **Métodos usados:**
+  - `authClient.admin.listUsers({ query: { limit, offset, searchValue?, searchField? } })` → `{ users, total }`.
+  - `authClient.admin.setRole({ userId, role: "user" | "admin" })`.
+  - `authClient.admin.listUserSessions({ userId })`.
+  - `authClient.admin.revokeUserSession({ sessionToken })` y `authClient.admin.revokeUserSessions({ userId })`.
+- **Pantallas:**
+  - `/admin/users` (A): tabla de usuarios con búsqueda por email, paginada con `limit/offset`, y selector de rol con `ConfirmModal`.
+  - `/admin/users/:id/sessions` (B): sesiones activas del usuario (fecha de creación, expiración, IP, user agent) con botones "Revocar" y "Revocar todas", ambos con `ConfirmModal`.
+- **Reglas:** el admin no puede quitarse su propio rol ni revocar su sesión actual desde la tabla (evita quedar afuera); el botón aparece deshabilitado.
+- **Verificación:** cambiar el rol de un usuario de prueba y comprobar en Atlas; revocar una sesión y comprobar que esa sesión ya no accede a rutas privadas (401).
+
+### 11.3 OPT-SWG — API documentada con Swagger 2.0 (grupal)
+
+- **Librería:** `swagger-ui-express` (+ `@types/swagger-ui-express`).
+- **Spec escrita a mano** en `backend/src/docs/swagger.ts` como objeto tipado con `"swagger": "2.0"`, `basePath: "/api"`, `definitions` para `Artist`, `Event`, `Paginated*` y `Error`. **No** se usa un generador que produzca OpenAPI 3: la consigna pide 2.0.
+  - A: `info`, `definitions` comunes, `health`, autenticación (`/auth/sign-up/email`, `/auth/sign-in/email`, `/auth/sign-out`, `/auth/get-session`) y `artists`.
+  - B: todos los endpoints de `events`.
+- **Rutas:** `GET /api/docs.json` devuelve la spec cruda; `app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(spec))` sirve la UI.
+- **Riesgo en Vercel:** si los archivos estáticos de Swagger UI no se sirven bien desde la función, se pasa a cargar CSS/JS desde un CDN con las opciones `customCssUrl` / `customJs` de `setup`, o a una página HTML mínima que use `swagger-ui-dist` desde CDN apuntando a `/api/docs.json`.
+- **Seguridad:** los endpoints protegidos declaran `securityDefinitions` con la cookie de sesión y sus respuestas 401/403.
+- **Verificación:** `https://<frontend>/api/docs` carga; cada endpoint del contrato (§5) figura con sus códigos de respuesta.
+
+### 11.4 OPT-IMG — Imágenes en almacenamiento externo (individual: A `imageUrl`, B `posterUrl`)
+
+- **Servicio:** Vercel Blob, store público conectado al proyecto backend. Variable `BLOB_READ_WRITE_TOKEN` (en Vercel se crea al conectar el store; en local se copia al `.env`).
+- **Endpoint (A):** `POST /api/uploads` → `requireAdmin` → `multer` con `memoryStorage` y `limits.fileSize = 4 MB` → valida `mimetype` (`image/jpeg`, `image/png`, `image/webp`; si no, 400) → `put("<carpeta>/<nombre>", buffer, { access: "public", addRandomSuffix: true, contentType })` de `@vercel/blob` → responde **201** `{ url }`.
+- **Límite:** las Vercel Functions aceptan cuerpos de hasta **4.5 MB**; por eso el máximo de 4 MB. Una imagen más grande devuelve 400 con mensaje claro (Vercel devolvería 413 si se pasa del límite de la plataforma).
+- **Persistencia:** en Mongo solo se guarda la URL (`imageUrl` / `posterUrl`), que se valida como URL. El archivo nunca toca el disco ni la base.
+- **Frontend:** campo de archivo en el formulario; al elegir una imagen se sube a `/api/uploads`, se muestra la vista previa y la URL devuelta se asigna al campo del formulario antes de guardar.
+- **Verificación:** la URL guardada en Atlas apunta a `*.blob.vercel-storage.com` y la imagen se ve en la vista pública.
+
+### 11.5 OPT-GOO — Inicio de sesión con Google (grupal)
+
+- **Backend (A):** en la configuración de Better Auth, `socialProviders.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET }`. El callback por defecto es `/api/auth/callback/google` sobre `BETTER_AUTH_URL`, que en producción es la URL del **frontend** (por el rewrite). Los usuarios nuevos reciben `role: "user"` por el `defaultRole` del plugin `admin`.
+- **Google Cloud Console:** *Authorized redirect URIs* exactas: `https://<frontend>.vercel.app/api/auth/callback/google` y `http://localhost:5173/api/auth/callback/google`.
+- **Frontend (B):** botón "Ingresar con Google" en login y registro → `authClient.signIn.social({ provider: "google", callbackURL: "/", errorCallbackURL: "/login?error=google" })`. `/login` lee `error` de la query y muestra un mensaje visible.
+- **Verificación:** en producción, una cuenta de Google nueva inicia sesión y aparece en Atlas con rol `user`.
+
+### 11.6 OPT-LLM — Agente LLM integrado (grupal)
+
+- **Librerías:** Vercel AI SDK (`ai`) + proveedor `@ai-sdk/google` (Gemini, tiene cuota gratuita). **Decisión a confirmar:** proveedor y modelo; cambiarlo solo implica otro paquete `@ai-sdk/*` y otra variable de entorno.
+- **Endpoint (A):** `POST /api/agent` con cuerpo `{ messages: [{ role, content }] }` (validado con Zod, máximo ~20 mensajes y 2000 caracteres cada uno). Usa `generateText({ model, system, messages, tools, stopWhen: isStepCount(5) })` y responde `{ reply }`.
+  - **Herramientas** (con `tool({ description, inputSchema: z.object(...), execute })`), que consultan Mongo con los mismos filtros que la vista pública (solo registros activos):
+    - A: `searchArtists({ name?, genre?, international? })` y `getArtistDetail({ id })`.
+    - B: `searchEvents({ artistName?, genre?, from?, to?, maxPrice? })`.
+  - **Prompt de sistema:** responder en español, solo sobre la cartelera, usando las herramientas y sin inventar datos.
+  - **Acceso:** público (como la cartelera) con rate limit simple en memoria por IP (por ejemplo 10 pedidos por minuto → 429); alternativa a definir: exigir sesión (`requireAuth`).
+  - **Errores:** si el proveedor falla o no hay API key, 503 con mensaje claro.
+- **Frontend (B):** página `/asistente` con historial de mensajes, input, estado "pensando…" y manejo de errores; mutación `useAskAgentMutation` de RTK Query.
+- **Duración:** el límite de tiempo por request de Vercel alcanza para un `generateText` de pocos pasos; no se usa streaming para mantenerlo simple.
+- **Verificación:** "¿qué recitales de rock hay este mes?" responde con eventos reales de la base.
