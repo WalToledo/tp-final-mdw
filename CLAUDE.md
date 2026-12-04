@@ -4,6 +4,7 @@ Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana).
 
 - **Mesa:** martes 15/12/2026. **Entrega por correo:** hasta el martes 8/12/2026.
 - **Modelos:** `artists` (integrante A) y `events` (integrante B, Francisco). La nota es individual y se acredita por autoría de PR.
+- **Meta: 10 para los dos.** Obligatorios + los 6 opcionales, con PRs propios de cada integrante en cada opcional (los grupales solo suman a quien tenga PRs). Obligatorios primero; orden de recorte si hay atraso: LLM, después Google.
 
 ## Documentación
 
@@ -19,6 +20,7 @@ Antes de implementar algo, ubicar su ID en `docs/spec.md` y su PR en `docs/tasks
 - Monorepo `backend/` + `frontend/`. Se descartó Next.js porque la consigna pide esa separación.
 - **Los dos en Vercel**, como dos proyectos del mismo repo. El frontend reenvía `/api/*` al backend con un rewrite en `frontend/vercel.json`, así la cookie de sesión es del mismo origen. En desarrollo, el proxy de Vite hace lo mismo. Se descartó Render porque su plan gratis se duerme.
 - Backend en Vercel: `backend/src/index.ts` exporta la app (`export default app`) y solo hace `listen` fuera de Vercel. Conexión a Mongo cacheada en `globalThis`.
+- Opcionales: paginación `?page=&limit=`, plugin `admin` de Better Auth para usuarios/sesiones, Swagger **2.0** escrito a mano con `swagger-ui-express` en `/api/docs`, imágenes en Vercel Blob vía `POST /api/uploads`, Google como social provider de Better Auth, agente con Vercel AI SDK en `POST /api/agent` (proveedor a confirmar). Detalle en `docs/design.md` §11.
 - Cada modelo tiene baja lógica (`PATCH /:id/deactivate`) y física (`DELETE /:id`, solo si ya está inactivo). Un artista con eventos no se borra físicamente (409).
 
 ## Convenciones

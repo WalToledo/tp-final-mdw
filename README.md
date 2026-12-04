@@ -101,8 +101,10 @@ Los archivos `.env` **no se versionan**. Cada paquete incluye un `.env.example` 
 | `BETTER_AUTH_SECRET` | Sí | Secreto aleatorio para firmar las sesiones. Se genera con `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | Sí | URL pública por la que se accede a la API. En producción es la URL del frontend, porque `/api` se reenvía desde ahí. |
 | `FRONTEND_URL` | Sí | Origen del frontend considerado confiable. |
-| `GOOGLE_CLIENT_ID` | No | Solo si se habilita el inicio de sesión con Google. |
-| `GOOGLE_CLIENT_SECRET` | No | Solo si se habilita el inicio de sesión con Google. |
+| `GOOGLE_CLIENT_ID` | Sí (login con Google) | Client ID OAuth de Google Cloud Console. |
+| `GOOGLE_CLIENT_SECRET` | Sí (login con Google) | Client secret OAuth de Google Cloud Console. |
+| `BLOB_READ_WRITE_TOKEN` | Sí (imágenes) | Token del store de Vercel Blob; Vercel lo crea al conectar el store al proyecto. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Sí (asistente) | API key del proveedor del agente LLM (Gemini, Google AI Studio). |
 
 ### Frontend (`frontend/.env`)
 
