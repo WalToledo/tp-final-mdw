@@ -156,12 +156,14 @@ Middlewares propios:
 - **`requireAuth`**: obtiene la sesión con `auth.api.getSession({ headers })`. Sin sesión → **401**. Guarda `req.user` y `req.session`.
 - **`requireAdmin`**: usa `requireAuth` y verifica `req.user.role === "admin"`. Si no → **403**.
 
-Notas de integración (verificar contra la documentación de Better Auth al implementar):
+Notas de integración (verificadas contra la documentación de Better Auth 1.7):
 - El handler de Better Auth se monta **antes** de `express.json()`.
 - `baseURL` = URL pública del **frontend** (porque `/api` llega a través del rewrite).
 - `trustedOrigins` incluye la URL del frontend.
 - Plugin `admin` con `defaultRole: "user"`.
-- El primer admin se crea con un script de seed (`npm run seed`) que promueve un usuario de prueba.
+- El primer admin se crea con `npm run seed:admin`, que crea (o promueve) el usuario de `ADMIN_EMAIL`/`ADMIN_PASSWORD`. Como el endpoint `set-role` del plugin exige ser admin, el primero se promueve directo en la colección `user`.
+- La instancia de Better Auth se crea en el primer uso (`getAuth()` en `lib/auth.ts`), después de conectar Mongoose, y reutiliza su `MongoClient` (`mongoose.connection.getClient()`): una sola conexión por instancia de la función.
+- En Express 5 el handler se monta en `/api/auth/*splat`.
 
 ### 5.4 Salud
 
@@ -246,6 +248,7 @@ El recorrido de `events` es igual, con la validación extra de que el artista ex
 | `MONGODB_URI` | backend | Cadena de conexión de Atlas. **Secreta.** |
 | `BETTER_AUTH_SECRET` | backend | Secreto para firmar sesiones. **Secreto.** |
 | `BETTER_AUTH_URL` | backend | URL pública por la que se accede a la API (la del frontend en producción). |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` | backend (local) | Usuario admin de prueba que crea `npm run seed:admin`. **La contraseña es secreta.** |
 | `FRONTEND_URL` | backend | Origen confiable del frontend. |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | backend | Credenciales OAuth de Google (OPT-GOO). **Secretos.** |
 | `BLOB_READ_WRITE_TOKEN` | backend | Token del store de Vercel Blob (OPT-IMG). Lo crea Vercel al conectar el store. **Secreto.** |

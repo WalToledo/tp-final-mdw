@@ -1,14 +1,17 @@
 import express from "express";
+import { toNodeHandler } from "better-auth/node";
 import { env } from "./config/env.js";
 import { ensureDbConnection } from "./middlewares/connectDb.js";
+import { getAuth } from "./lib/auth.js";
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 import { apiRouter } from "./routes/index.js";
 
 const app = express();
 
-app.use(express.json());
+// Better Auth va ANTES de express.json(): necesita leer el body crudo del request.
+app.all("/api/auth/*splat", async (req, res) => toNodeHandler(await getAuth())(req, res));
 
-// TODO (sábado): montar Better Auth en /api/auth/* ANTES de express.json() — ver docs/design.md.
+app.use(express.json());
 
 // /api/health maneja su propia conexión para poder informar errores de base de datos.
 // El resto de las rutas exige conexión establecida.
