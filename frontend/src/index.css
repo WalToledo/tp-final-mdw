@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Impact", sans-serif;
+  --color-stage: #0b0710;
+  --color-neon: #ff2e88;
+  --color-amber: #ffb627;
+}
+
+body {
+  background-color: var(--color-stage);
+  /* Luces de escenario: dos focos difusos arriba. */
+  background-image:
+    radial-gradient(ellipse 60% 40% at 15% -10%, rgb(255 46 136 / 0.22), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% -5%, rgb(255 182 39 / 0.16), transparent 70%);
+  background-attachment: fixed;
+}

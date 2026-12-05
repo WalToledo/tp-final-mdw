@@ -9,7 +9,8 @@ function createAuth() {
   // Reutiliza el MongoClient de la conexión cacheada de Mongoose: una sola conexión por instancia.
   const client = mongoose.connection.getClient();
   return betterAuth({
-    database: mongodbAdapter(client.db(), { client }),
+    // Sin transacciones: un Mongo standalone (local) no las soporta, solo los replica sets como Atlas.
+    database: mongodbAdapter(client.db(), { client, transaction: false }),
     secret: env.betterAuthSecret(),
     baseURL: env.betterAuthUrl(),
     trustedOrigins: [env.frontendUrl()],
