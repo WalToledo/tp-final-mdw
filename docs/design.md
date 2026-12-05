@@ -128,7 +128,7 @@ El contrato es idéntico para los dos; se muestra con `<recurso>`.
 - `events`: `from`, `to` (rango de fechas), `artist` (id). Orden por `date` ascendente.
 - `includeInactive=true`: **solo admin**. Sin ese parámetro, el listado devuelve únicamente `active: true`. Si lo envía alguien sin sesión → 401; con rol `user` → 403.
 
-**Respuesta de listado:**
+**Respuesta de listado** (hasta que se implemente OPT-PAG la respuesta es solo `{ "data": [ ... ] }`; la paginación agrega el resto de los campos):
 ```json
 { "data": [ ... ], "page": 1, "limit": 10, "total": 42, "totalPages": 5 }
 ```
@@ -185,7 +185,7 @@ Notas de integración (verificadas contra la documentación de Better Auth 1.7):
 
 ## 7. Validación
 
-- **Backend:** un esquema Zod por operación (`createArtistSchema`, `updateArtistSchema = create.partial()`, `listArtistsQuerySchema`). Un middleware `validate(schema)` parsea `req.body`/`req.query`; un `ZodError` lo convierte el `errorHandler` en 400 con un mensaje por campo.
+- **Backend:** un esquema Zod por operación (`createArtistSchema`, `updateArtistSchema = create.partial()`, `listArtistsQuerySchema`). Cada controlador parsea `req.body`/`req.query` con su esquema (`schema.parse(...)`); el `ZodError` lo convierte el `errorHandler` en 400 con un mensaje por campo. No hace falta un middleware `validate` aparte.
 - **Frontend:** React Hook Form con `zodResolver`, usando esquemas equivalentes. Los errores se muestran debajo de cada campo.
 - Un `:id` mal formado produce `CastError` de Mongoose y se responde 400.
 
