@@ -3,7 +3,7 @@
 Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana). Aplicación full stack de cartelera de eventos y recitales, hecha por 2 integrantes.
 
 - **Mesa:** martes 15/12/2026. **Entrega por correo:** hasta el martes 8/12/2026.
-- **Modelos:** `artists` (integrante A) y `events` (integrante B, Francisco). La nota es individual y se acredita por autoría de PR.
+- **Modelos:** `artists` (integrante A, Walter Toledo) y `events` (integrante B, Francisco Tabellione). La nota es individual y se acredita por autoría de PR.
 - **Meta: 10 para los dos.** Obligatorios + los 6 opcionales, con PRs propios de cada integrante en cada opcional (los grupales solo suman a quien tenga PRs). Obligatorios primero; orden de recorte si hay atraso: LLM, después Google.
 
 ## Documentación

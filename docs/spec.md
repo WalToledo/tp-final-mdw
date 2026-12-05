@@ -3,7 +3,7 @@
 Este documento traduce la consigna del Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana, 2026) a requisitos verificables para este proyecto.
 
 - **Temática:** cartelera de eventos y recitales.
-- **Integrantes:** 2. Modelo `artists` (integrante A) y modelo `events` (integrante B, Francisco).
+- **Integrantes:** 2. Modelo `artists` (integrante A, Walter Toledo) y modelo `events` (integrante B, Francisco Tabellione).
 - **Mesa de examen:** martes 15/12/2026. **Entrega por correo:** hasta el martes 8/12/2026.
 
 La nota es individual: cumplir **todos** los obligatorios da 4; cada opcional suma +1 al integrante que lo acredite con Pull Requests propios, hasta 10.
