@@ -1,11 +1,12 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
+import { artistsRouter } from "./artists.routes.js";
 
-// Router raíz de la API. Cada recurso se monta acá:
-//   apiRouter.use("/artists", artistsRouter);   // integrante A
-//   apiRouter.use("/events", eventsRouter);     // integrante B
+// Router raíz de la API. Cada recurso se monta acá.
 export const apiRouter = Router();
+
+apiRouter.use("/artists", artistsRouter);
 
 // Chequeo de salud: confirma que la API responde y que la conexión a Atlas funciona.
 // Útil para verificar cada deploy: GET /api/health.
