@@ -44,7 +44,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-02 | A | Backend base: Express + TS, conexión cacheada, `/api/health`, middleware de errores. |
 | PR-03 | **B** | Frontend base: Vite + React + TS, router, store RTK Query, Tailwind, `vercel.json`. |
 
-> El esqueleto del frontend ya está en la rama `b/frontend-base`; **Francisco abre PR-03** para que la autoría quede a su nombre.
+> El esqueleto del frontend ya está en la rama `chore/frontend-base`; **Francisco abre PR-03** para que la autoría quede a su nombre.
 
 - [ ] PR-01 mergeado.
 - [ ] PR-02 mergeado; `GET https://<backend>.vercel.app/api/health` responde `db: connected`.
