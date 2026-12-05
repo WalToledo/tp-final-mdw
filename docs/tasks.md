@@ -4,8 +4,8 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 **Meta: 10 para los dos integrantes.** Eso significa los obligatorios (4) más los **6 opcionales** (+6), y que **cada integrante tenga PRs propios en cada opcional**. Los opcionales grupales solo suman a quien acredite PRs en su implementación (consigna §5).
 
-- **A** = integrante a cargo de `artists`.
-- **B** = Francisco, a cargo de `events`.
+- **A** = Walter Toledo, a cargo de `artists`.
+- **B** = Francisco Tabellione, a cargo de `events`.
 - Cada ítem `PR` es un Pull Request a `main` con descripción (qué se hizo y cómo verificarlo).
 - Los IDs entre corchetes remiten a `docs/spec.md`; el diseño de cada opcional está en `docs/design.md` §11.
 
@@ -44,7 +44,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-02 | A | Backend base: Express + TS, conexión cacheada, `/api/health`, middleware de errores. |
 | PR-03 | **B** | Frontend base: Vite + React + TS, router, store RTK Query, Tailwind, `vercel.json`. |
 
-> El esqueleto del frontend ya está en la rama `b/frontend-base`; **Francisco abre PR-03** para que la autoría quede a su nombre.
+> El esqueleto del frontend ya está en la rama `chore/frontend-base`; **Francisco abre PR-03** para que la autoría quede a su nombre.
 
 - [ ] PR-01 mergeado.
 - [ ] PR-02 mergeado; `GET https://<backend>.vercel.app/api/health` responde `db: connected`.

@@ -3,7 +3,7 @@
 Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana). Aplicación full stack de cartelera de eventos y recitales, hecha por 2 integrantes.
 
 - **Mesa:** martes 15/12/2026. **Entrega por correo:** hasta el martes 8/12/2026.
-- **Modelos:** `artists` (integrante A) y `events` (integrante B, Francisco). La nota es individual y se acredita por autoría de PR.
+- **Modelos:** `artists` (integrante A, Walter Toledo) y `events` (integrante B, Francisco Tabellione). La nota es individual y se acredita por autoría de PR.
 - **Meta: 10 para los dos.** Obligatorios + los 6 opcionales, con PRs propios de cada integrante en cada opcional (los grupales solo suman a quien tenga PRs). Obligatorios primero; orden de recorte si hay atraso: LLM, después Google.
 
 ## Documentación
@@ -29,7 +29,7 @@ Antes de implementar algo, ubicar su ID en `docs/spec.md` y su PR en `docs/tasks
 - **Cada PR lleva descripción:** qué se agregó o modificó, cómo verificarlo y qué IDs de `docs/spec.md` cubre.
 - **Commits chicos y descriptivos**, en español, en modo imperativo (por ejemplo, `Agrega validación Zod al alta de artistas`).
 - **Nunca versionar secretos:** `.env` está en `.gitignore`. Cualquier variable nueva se agrega a `.env.example` con un valor ficticio y se documenta en el README.
-- Cada integrante trabaja en ramas propias (`a/artists-backend`, `b/events-admin`, etc.) para que la autoría de los PR sea clara.
+- Ramas con el formato `tipo/descripcion` en kebab-case (`feat/artists-crud`, `feat/events-admin`, `fix/login-errors`, `docs/readme`). Tipos: `feat`, `fix`, `chore`, `docs`, `refactor`. La autoría se acredita por quién abre el PR, no por el nombre de la rama. Nombres descriptivos y profesionales: nada de prefijos por integrante (`a/`, `b/`), iniciales ni nombres genéricos (`cambios`, `test`, `fix1`).
 - Errores de la API con forma `{ error, details? }`; validación de entrada con Zod (400 con un mensaje por campo).
 - TypeScript en modo `strict` en los dos paquetes; nada de `any` sin justificación.
 

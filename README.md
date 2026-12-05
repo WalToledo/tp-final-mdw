@@ -7,14 +7,14 @@ Aplicación web full stack para consultar y administrar una cartelera de eventos
 Trabajo Práctico Final de **Metodologías y Desarrollos Web** — Universidad Abierta Interamericana, turno mañana, ciclo 2026.
 
 - **Aplicación:** TODO — URL del frontend desplegado
-- **API:** TODO — URL del backend desplegado
+- **API:** https://recitales-api.vercel.app (estado: [`/api/health`](https://recitales-api.vercel.app/api/health))
 
 ## Integrantes
 
 | Integrante | Modelo a cargo |
 |---|---|
-| TODO — Apellido, Nombre | `artists` (artistas) |
-| TODO — Apellido, Francisco | `events` (eventos) |
+| Toledo, Walter | `artists` (artistas) |
+| Tabellione, Francisco | `events` (eventos) |
 
 ## Stack tecnológico
 
@@ -53,7 +53,7 @@ El detalle del diseño, el contrato de la API y los modelos están en [`docs/des
 1. Clonar el repositorio:
 
    ```bash
-   git clone TODO-url-del-repositorio
+   git clone https://github.com/WalToledo/tp-final-mdw.git
    cd tp-final-mdw
    ```
 
