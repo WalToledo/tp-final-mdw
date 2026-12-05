@@ -6,6 +6,10 @@ export type HealthResponse = {
   message?: string;
 };
 
+export type Me = {
+  user: { id: string; name: string; email: string; role?: string | null };
+};
+
 // API base de RTK Query. Todas las rutas son relativas a /api:
 // - en desarrollo las reenvía el proxy de Vite,
 // - en producción las reenvía Vercel (vercel.json).
@@ -19,7 +23,12 @@ export const api = createApi({
     getHealth: build.query<HealthResponse, void>({
       query: () => "/health",
     }),
+    // 401 (sin sesión) llega como error: isError === no autenticado.
+    getMe: build.query<Me, void>({
+      query: () => "/me",
+      providesTags: ["Session"],
+    }),
   }),
 });
 
-export const { useGetHealthQuery } = api;
+export const { useGetHealthQuery, useGetMeQuery } = api;
