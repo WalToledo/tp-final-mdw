@@ -3,7 +3,7 @@
 Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana). Aplicación full stack de cartelera de eventos y recitales, hecha por 2 integrantes.
 
 - **Mesa:** martes 15/12/2026. **Entrega por correo:** hasta el martes 8/12/2026.
-- **Modelos:** `artists` (integrante A, Walter Toledo) y `events` (integrante B, Francisco Tabellione). La nota es individual y se acredita por autoría de PR.
+- **Modelos:** `artists` (Walter Toledo) y `events` (Francisco Tabellione). La nota es individual y se acredita por autoría de PR.
 - **Meta: 10 para los dos.** Obligatorios + los 6 opcionales, con PRs propios de cada integrante en cada opcional (los grupales solo suman a quien tenga PRs). Obligatorios primero; orden de recorte si hay atraso: LLM, después Google.
 
 ## Documentación
@@ -32,6 +32,8 @@ Antes de implementar algo, ubicar su ID en `docs/spec.md` y su PR en `docs/tasks
 - Ramas con el formato `tipo/descripcion` en kebab-case (`feat/artists-crud`, `feat/events-admin`, `fix/login-errors`, `docs/readme`). Tipos: `feat`, `fix`, `chore`, `docs`, `refactor`. La autoría se acredita por quién abre el PR, no por el nombre de la rama. Nombres descriptivos y profesionales: nada de prefijos por integrante (`a/`, `b/`), iniciales ni nombres genéricos (`cambios`, `test`, `fix1`).
 - Errores de la API con forma `{ error, details? }`; validación de entrada con Zod (400 con un mensaje por campo).
 - TypeScript en modo `strict` en los dos paquetes; nada de `any` sin justificación.
+- **Responsables con nombre:** en los docs se nombra a **Walter** (`artists`) y **Francisco** (`events`); nada de "integrante A/B".
+- **Estado al día:** al mergear un PR o completar una tarea manual, se actualiza el estado en `docs/tasks.md` (columna "Estado" con `✅` o `[x]`) y en `docs/spec.md` (`✅` solo si el requisito está completo; si es parcial, una nota de qué falta), y la fecha de "Última actualización".
 
 ## Comandos
 
