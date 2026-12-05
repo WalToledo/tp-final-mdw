@@ -1,11 +1,15 @@
 # Backlog — Recitales
 
+**Última actualización:** 5/12/2026
+
+**Estado:** en tablas, `✅` = hecho y vacío = pendiente; en listas, `[x]` = hecho y `[ ]` = pendiente. Se actualiza al mergear cada PR o completar cada tarea manual.
+
 Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale el martes a la noche. Mesa: martes 15/12.
 
 **Meta: 10 para los dos integrantes.** Eso significa los obligatorios (4) más los **6 opcionales** (+6), y que **cada integrante tenga PRs propios en cada opcional**. Los opcionales grupales solo suman a quien acredite PRs en su implementación (consigna §5).
 
-- **A** = Walter Toledo, a cargo de `artists`.
-- **B** = Francisco Tabellione, a cargo de `events`.
+- **Walter** (Walter Toledo) está a cargo de `artists`.
+- **Francisco** (Francisco Tabellione) está a cargo de `events`.
 - Cada ítem `PR` es un Pull Request a `main` con descripción (qué se hizo y cómo verificarlo).
 - Los IDs entre corchetes remiten a `docs/spec.md`; el diseño de cada opcional está en `docs/design.md` §11.
 
@@ -16,14 +20,19 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 ## 0. Tareas manuales (no son código, las hacen ustedes)
 
 **Viernes — base**
-- [ ] Crear el repositorio en GitHub y agregar a ambos como colaboradores. [RQ-REPO-1]
-- [ ] Proteger `main`: *Settings → Branches* (o *Rules*) → exigir Pull Request antes de mergear, sin push directo. [RQ-REPO-2]
-- [ ] Crear cluster gratuito en MongoDB Atlas, usuario de base con contraseña fuerte, *Network Access* `0.0.0.0/0`. [RQ-DEP-2]
-- [ ] Copiar la cadena de conexión **solo** al `.env` local y a Vercel. Nunca a un archivo versionado. [RQ-REPO-6]
-- [ ] Vercel: crear proyecto **backend** desde el repo con *Root Directory* `backend/` y cargar sus variables de entorno.
+- [x] Crear el repositorio público en GitHub e invitar a Francisco como colaborador. [RQ-REPO-1]
+- [ ] Francisco acepta la invitación al repositorio. [RQ-REPO-1]
+- [x] Proteger `main`: *Settings → Branches* (o *Rules*) → exigir Pull Request antes de mergear, sin push directo. [RQ-REPO-2]
+- [x] Crear cluster gratuito en MongoDB Atlas, usuario de base con contraseña fuerte, *Network Access* `0.0.0.0/0`. [RQ-DEP-2]
+- [x] Copiar la cadena de conexión **solo** al `.env` local y a Vercel. Nunca a un archivo versionado. [RQ-REPO-6]
+- [x] Vercel: crear proyecto **backend** desde el repo con *Root Directory* `backend/` y cargar sus variables de entorno.
 - [ ] Vercel: crear proyecto **frontend** desde el repo con *Root Directory* `frontend/`.
-- [ ] Reemplazar la URL `TODO-recitales-api` de `frontend/vercel.json` por la URL real del backend (en un PR).
-- [ ] Generar `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) y cargarlo en Vercel y en el `.env` local.
+- [ ] Reemplazar la URL `TODO-recitales-api` de `frontend/vercel.json` por `recitales-api` (Francisco, dentro de PR-03).
+- [x] Generar `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) y cargarlo en Vercel y en el `.env` local.
+- [x] Cargar `BETTER_AUTH_URL` y `FRONTEND_URL` en el proyecto backend de Vercel (valores provisorios).
+- [ ] Cuando exista el frontend, cambiar `BETTER_AUTH_URL` y `FRONTEND_URL` en Vercel a la URL del frontend y probar el login a través del rewrite.
+- [ ] Rotar la contraseña del usuario de Atlas y actualizarla en el `.env` local y en `MONGODB_URI` de Vercel.
+- [ ] Correr `npm run seed:admin` contra la base real para crear el admin de prueba.
 
 **Viernes/sábado — para los opcionales (adelantarlas, la configuración de terceros tarda)**
 - [ ] **Google Cloud Console** (OPT-GOO):
@@ -38,29 +47,29 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 ## Viernes 4/12 — Repositorio y deploy vacío
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-01 | A | Base del monorepo: `.gitignore`, `docs/`, `CLAUDE.md`, `README.md` inicial, `.env.example`. |
-| PR-02 | A | Backend base: Express + TS, conexión cacheada, `/api/health`, middleware de errores. |
-| PR-03 | **B** | Frontend base: Vite + React + TS, router, store RTK Query, Tailwind, `vercel.json`. |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-01 | Walter | Base del monorepo: `.gitignore`, `docs/`, `CLAUDE.md`, `README.md` inicial, `.env.example`. | ✅ |
+| PR-02 | Walter | Backend base: Express + TS, conexión cacheada, `/api/health`, middleware de errores. | ✅ |
+| PR-03 | **Francisco** | Frontend base: Vite + React + TS, router, store RTK Query, Tailwind, `vercel.json`. |  |
 
 > El esqueleto del frontend ya está en la rama `chore/frontend-base`; **Francisco abre PR-03** para que la autoría quede a su nombre.
 
-- [ ] PR-01 mergeado.
-- [ ] PR-02 mergeado; `GET https://<backend>.vercel.app/api/health` responde `db: connected`.
+- [x] PR-01 mergeado.
+- [x] PR-02 mergeado; `GET https://<backend>.vercel.app/api/health` responde `db: connected`.
 - [ ] PR-03 mergeado; la home desplegada muestra "Estado de la API: ok (base: connected)" (prueba del rewrite).
 
 ## Sábado 5/12 — Autenticación (mañana) y backend de modelos (tarde)
 
 **Mañana — autenticación en producción**
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-04 | A | Better Auth en backend: adaptador Mongo, plugin `admin` con `defaultRole: "user"`, handler en `/api/auth/*`. [RQ-BE-6, RQ-BE-7] |
-| PR-05 | A | Middlewares `requireAuth` (401) y `requireAdmin` (403) + endpoint de prueba protegido. [RQ-BE-5] |
-| PR-06 | B | Login y registro con React Hook Form + Zod, errores visibles (campos vacíos, credenciales inválidas). [RQ-FE-2, RQ-FE-8] |
-| PR-07 | B | Logout con redirección a `/`, guards `RequireAuth` y `RequireAdmin`, ruta `/admin` protegida. [RQ-FE-3, RQ-FE-7] |
-| PR-08 | A | Script `npm run seed:admin` que crea o promueve el usuario admin de prueba. |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-04 | Walter | Better Auth en backend: adaptador Mongo, plugin `admin` con `defaultRole: "user"`, handler en `/api/auth/*`. [RQ-BE-6, RQ-BE-7] | ✅ |
+| PR-05 | Walter | Middlewares `requireAuth` (401) y `requireAdmin` (403) + endpoint de prueba protegido. [RQ-BE-5] | ✅ |
+| PR-06 | Francisco | Login y registro con React Hook Form + Zod, errores visibles (campos vacíos, credenciales inválidas). [RQ-FE-2, RQ-FE-8] |  |
+| PR-07 | Francisco | Logout con redirección a `/`, guards `RequireAuth` y `RequireAdmin`, ruta `/admin` protegida. [RQ-FE-3, RQ-FE-7] |  |
+| PR-08 | Walter | Script `npm run seed:admin` que crea o promueve el usuario admin de prueba. | ✅ |
 
 - [ ] En producción: registrarse → usuario con `role: "user"` en Atlas.
 - [ ] En producción: login, logout y acceso a `/admin` sin sesión redirige a `/login`.
@@ -68,30 +77,30 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 **Tarde — backend de cada modelo (en paralelo)**
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-09 | A | Backend `artists`: modelo Mongoose, esquemas Zod, controlador y rutas (listar, detalle, crear 201, editar, baja lógica, baja física con 409 si tiene eventos). [RQ-BE-1 a RQ-BE-5] |
-| PR-12 | B | Backend `events`: modelo con referencia a `artists`, esquemas Zod, controlador y rutas (validar artista activo, populate). [RQ-BE-1 a RQ-BE-5] |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-09 | Walter | Backend `artists`: modelo Mongoose, esquemas Zod, controlador y rutas (listar, detalle, crear 201, editar, baja lógica, baja física con 409 si tiene eventos). [RQ-BE-1 a RQ-BE-5] | ✅ (falta el 409 por eventos asociados, cuando exista `events`) |
+| PR-12 | Francisco | Backend `events`: modelo con referencia a `artists`, esquemas Zod, controlador y rutas (validar artista activo, populate). [RQ-BE-1 a RQ-BE-5] |  |
 
 ## Domingo 6/12 — Frontend de modelos y producción lista
 
 **Mañana y tarde — frontend de cada modelo (en paralelo)**
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-10 | A | Admin `/admin/artists`: tabla, formulario de alta/edición y `ConfirmModal` en las bajas. [RQ-FE-4, RQ-FE-6] |
-| PR-11 | A | Público: `/artists` y `/artists/:id`. [RQ-FE-1, RQ-FE-5] |
-| PR-13 | B | Admin `/admin/events`: tabla, formulario (selector de artista) y `ConfirmModal`. [RQ-FE-4, RQ-FE-6] |
-| PR-14 | B | Público: cartelera en `/` y detalle `/events/:id`. [RQ-FE-1, RQ-FE-5] |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-10 | Walter | Admin `/admin/artists`: tabla, formulario de alta/edición y `ConfirmModal` en las bajas. [RQ-FE-4, RQ-FE-6] |  |
+| PR-11 | Walter | Público: `/artists` y `/artists/:id`. [RQ-FE-1, RQ-FE-5] |  |
+| PR-13 | Francisco | Admin `/admin/events`: tabla, formulario (selector de artista) y `ConfirmModal`. [RQ-FE-4, RQ-FE-6] |  |
+| PR-14 | Francisco | Público: cartelera en `/` y detalle `/events/:id`. [RQ-FE-1, RQ-FE-5] |  |
 
 > `ConfirmModal` lo crea quien llegue primero; el otro lo reutiliza.
 
 **Noche — checkpoint de obligatorios**
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-15 | A | Seed de datos de ejemplo (artistas y eventos) y usuarios de prueba `admin` y `user`. [RQ-DEP-4] |
-| PR-16 | B | README completo y revisado, `.env.example` al día. [RQ-DOC-*, RQ-REPO-7] |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-15 | Walter | Seed de datos de ejemplo (artistas y eventos) y usuarios de prueba `admin` y `user`. [RQ-DEP-4] |  |
+| PR-16 | Francisco | README completo y revisado, `.env.example` al día. [RQ-DOC-*, RQ-REPO-7] |  |
 
 - [ ] Correr en Chrome, en producción, los pasos 1 a 8 de evaluación de `docs/spec.md` §5.
 - [ ] Correr la lista de verificación de `docs/spec.md` §6.
@@ -101,16 +110,16 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 ## Lunes 7/12 — Opcionales, primera tanda (en paralelo)
 
-| PR | Responsable | Opcional | Contenido |
-|---|---|---|---|
-| PR-17 | A | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ items, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. |
-| PR-18 | B | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |
-| PR-19 | A | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. |
-| PR-20 | B | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |
-| PR-21 | A | OPT-SWG | `swagger-ui-express` en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. |
-| PR-22 | B | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |
-| PR-23 | A | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. |
-| PR-24 | B | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. |
+| PR | Responsable | Opcional | Contenido | Estado |
+|---|---|---|---|---|
+| PR-17 | Walter | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ items, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. |  |
+| PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |  |
+| PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. |  |
+| PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
+| PR-21 | Walter | OPT-SWG | `swagger-ui-express` en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. |  |
+| PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |  |
+| PR-23 | Walter | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. |  |
+| PR-24 | Francisco | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. |  |
 
 - [ ] Cada PR del lunes verificado en su preview de Vercel antes de mergear.
 
@@ -118,18 +127,18 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 **Mañana**
 
-| PR | Responsable | Opcional | Contenido |
-|---|---|---|---|
-| PR-25 | A | OPT-GOO | Provider `google` en Better Auth, variables de entorno y prueba del callback en producción. |
-| PR-26 | B | OPT-GOO | Botón "Ingresar con Google" en login y registro, `errorCallbackURL` y mensaje de error visible si el flujo falla. |
-| PR-27 | A | OPT-LLM | `POST /api/agent` con Vercel AI SDK: herramientas `searchArtists` y `getArtistDetail`, rate limit básico y manejo de errores del proveedor. |
-| PR-28 | B | OPT-LLM | Herramienta `searchEvents` (por artista, género o rango de fechas) en el backend + interfaz de chat en el frontend (`/asistente`). |
+| PR | Responsable | Opcional | Contenido | Estado |
+|---|---|---|---|---|
+| PR-25 | Walter | OPT-GOO | Provider `google` en Better Auth, variables de entorno y prueba del callback en producción. |  |
+| PR-26 | Francisco | OPT-GOO | Botón "Ingresar con Google" en login y registro, `errorCallbackURL` y mensaje de error visible si el flujo falla. |  |
+| PR-27 | Walter | OPT-LLM | `POST /api/agent` con Vercel AI SDK: herramientas `searchArtists` y `getArtistDetail`, rate limit básico y manejo de errores del proveedor. |  |
+| PR-28 | Francisco | OPT-LLM | Herramienta `searchEvents` (por artista, género o rango de fechas) en el backend + interfaz de chat en el frontend (`/asistente`). |  |
 
 **Tarde**
 
-| PR | Responsable | Contenido |
-|---|---|---|
-| PR-29 | A | README final: opcionales implementados por cada integrante, variables nuevas, URL de `/api/docs`, usuarios de prueba (sin contraseñas). |
+| PR | Responsable | Contenido | Estado |
+|---|---|---|---|
+| PR-29 | Walter | README final: opcionales implementados por cada integrante, variables nuevas, URL de `/api/docs`, usuarios de prueba (sin contraseñas). |  |
 
 - [ ] Verificación final completa en producción (ver checklist abajo).
 - [ ] **Enviar el correo de entrega** (formato en `docs/spec.md` §6). **Es el último día.**
@@ -144,7 +153,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 ## Reparto de puntos (verificable por autoría de PR)
 
-| Opcional | Alcance | PRs de A | PRs de B |
+| Opcional | Alcance | PRs de Walter | PRs de Francisco |
 |---|---|---|---|
 | OPT-PAG Paginación | Individual | PR-17 | PR-18 |
 | OPT-SES Sesiones y permisos | Grupal | PR-19 | PR-20 |
