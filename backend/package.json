@@ -13,7 +13,8 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin.ts"
+    "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin.ts",
+    "seed:artists": "tsx --env-file-if-exists=.env src/scripts/seed-artists.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
