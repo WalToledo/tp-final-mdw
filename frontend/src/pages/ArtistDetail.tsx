@@ -1,10 +1,12 @@
 import { Link, useParams } from "react-router";
 import { apiErrorMessage, useGetArtistQuery } from "../features/artists/artistsApi";
+import { formatDate, formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
 
 // Vista pública: detalle de un artista (modelo artists, Walter).
 export default function ArtistDetail() {
   const { id = "" } = useParams();
   const { data: artist, isLoading, error } = useGetArtistQuery(id);
+  const { data: events } = useGetEventsQuery({ artist: id, from: today() }, { skip: !artist });
 
   return (
     <section className="space-y-8">
@@ -50,8 +52,30 @@ export default function ArtistDetail() {
 
             <div className="space-y-3">
               <h2 className="font-display text-3xl uppercase">Próximos shows</h2>
-              {/* shortcut: el modelo events todavía no existe; cuando esté, listar GET /api/events?artist=:id acá. */}
-              <p className="text-zinc-500">Todavía no hay fechas anunciadas.</p>
+              {events?.length ? (
+                <ul className="divide-y divide-white/10 rounded-2xl border border-white/10">
+                  {events.map((event) => (
+                    <li key={event._id}>
+                      <Link
+                        to={`/events/${event._id}`}
+                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 transition hover:bg-white/5"
+                      >
+                        <span>
+                          <span className="block text-xs font-bold uppercase tracking-widest text-amber">
+                            {formatDate(event.date)}
+                          </span>
+                          <span className="font-medium">{event.name}</span>
+                        </span>
+                        <span className="text-sm text-zinc-400">
+                          {event.soldOut ? <span className="uppercase text-neon">Agotado</span> : formatPrice(event.ticketPrice)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-zinc-500">Todavía no hay fechas anunciadas.</p>
+              )}
             </div>
           </div>
         </article>

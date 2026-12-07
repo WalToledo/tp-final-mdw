@@ -5,6 +5,7 @@ import AdminEvents from "./pages/admin/AdminEvents";
 import AdminHome from "./pages/admin/AdminHome";
 import ArtistDetail from "./pages/ArtistDetail";
 import Artists from "./pages/Artists";
+import EventDetail from "./pages/EventDetail";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
@@ -18,6 +19,7 @@ export default function App() {
       <Route element={<Layout />}>
         {/* Públicas */}
         <Route index element={<Home />} />
+        <Route path="events/:id" element={<EventDetail />} />
         <Route path="artists" element={<Artists />} />
         <Route path="artists/:id" element={<ArtistDetail />} />
         <Route path="login" element={<Login />} />
