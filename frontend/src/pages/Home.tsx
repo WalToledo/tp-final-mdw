@@ -1,15 +1,12 @@
 import { Link } from "react-router";
 import { useGetHealthQuery } from "../app/api";
 import { apiErrorMessage } from "../features/artists/artistsApi";
-import { formatDate, formatPrice, useGetEventsQuery } from "../features/events/eventsApi";
+import { formatDate, formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
 
 // Vista pública: cartelera de próximos eventos (modelo events, Francisco).
 export default function Home() {
   const { data, isLoading, isError } = useGetHealthQuery();
-  // Desde hoy (solo la fecha): un string estable, así no se pide de nuevo en cada render.
-  const { data: events, isLoading: loadingEvents, error } = useGetEventsQuery({
-    from: new Date().toISOString().slice(0, 10),
-  });
+  const { data: events, isLoading: loadingEvents, error } = useGetEventsQuery({ from: today() });
 
   return (
     <section className="space-y-12">

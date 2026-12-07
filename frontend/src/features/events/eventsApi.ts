@@ -71,3 +71,7 @@ const priceFormat = new Intl.NumberFormat("es-AR", { style: "currency", currency
 
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatPrice = (n: number) => (n === 0 ? "Gratis" : priceFormat.format(n));
+
+// Fecha local de hoy "YYYY-MM-DD" (sv-SE usa ese formato). Es un string estable: no dispara un pedido nuevo
+// en cada render. El backend la toma como 00:00 UTC, así que incluye todos los shows de hoy en Argentina.
+export const today = () => new Date().toLocaleDateString("sv-SE");
