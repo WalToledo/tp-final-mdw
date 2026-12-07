@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { loadSession } from "../middlewares/auth.js";
 import { Artist } from "../models/artist.model.js";
+import { Event } from "../models/event.model.js";
 import { createArtistSchema, listArtistsQuerySchema, updateArtistSchema } from "../schemas/artist.schema.js";
 import { HttpError } from "../utils/httpError.js";
 
@@ -62,8 +63,8 @@ export const activateArtist = setActive(true);
 export async function deleteArtist(req: Request<{ id: string }>, res: Response) {
   const artist = await findOr404(req.params.id);
   if (artist.active) throw new HttpError(409, "Primero dalo de baja: solo se eliminan definitivamente artistas inactivos");
-  // shortcut: todavía no existe el modelo Event; cuando exista, contar Event.countDocuments({ artist: id })
-  // y responder 409 "El artista tiene N eventos asociados" antes de borrar.
+  const events = await Event.countDocuments({ artist: artist._id });
+  if (events > 0) throw new HttpError(409, `El artista tiene ${events} eventos asociados`);
   await artist.deleteOne();
   res.status(204).end();
 }
