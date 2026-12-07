@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
 // Panel de administración (privado, solo rol admin).
-// TODO: /admin/events (Francisco).
 export default function AdminHome() {
   return (
     <section className="space-y-6">
@@ -17,10 +16,13 @@ export default function AdminHome() {
           <p className="font-display text-3xl uppercase">Artistas</p>
           <p className="mt-1 text-sm text-zinc-400">Alta, edición y bajas del line-up.</p>
         </Link>
-        <div className="rounded-2xl border border-dashed border-white/15 p-6 text-zinc-500">
-          <p className="font-display text-3xl uppercase">Eventos</p>
-          <p className="mt-1 text-sm">Próximamente.</p>
-        </div>
+        <Link
+          to="/admin/events"
+          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon"
+        >
+          <p className="font-display text-3xl uppercase">Recitales</p>
+          <p className="mt-1 text-sm text-zinc-400">Fechas, entradas y bajas de la cartelera.</p>
+        </Link>
       </nav>
     </section>
   );

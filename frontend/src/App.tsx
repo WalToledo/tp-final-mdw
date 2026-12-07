@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router";
 import Layout from "./components/Layout";
 import AdminArtists from "./pages/admin/AdminArtists";
+import AdminEvents from "./pages/admin/AdminEvents";
 import AdminHome from "./pages/admin/AdminHome";
 import ArtistDetail from "./pages/ArtistDetail";
 import Artists from "./pages/Artists";
@@ -25,6 +26,7 @@ export default function App() {
         {/* Privadas (solo admin) */}
         <Route path="admin" element={<AdminHome />} />
         <Route path="admin/artists" element={<AdminArtists />} />
+        <Route path="admin/events" element={<AdminEvents />} />
 
         <Route path="*" element={<NotFound />} />
       </Route>
