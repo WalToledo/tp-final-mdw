@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel 2>/dev/null || echo \"${CLAUDE_PROJECT_DIR:-.}\")\" && command -v engram >/dev/null 2>&1 && engram sync >/dev/null 2>&1 || true",
+            "timeout": 60,
+            "statusMessage": "Exportando memoria de engram..."
+          }
+        ]
+      }
+    ]
+  }
+}
