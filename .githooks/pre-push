@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Exporta la memoria de engram de ESTE proyecto a .engram/, revisa que no tenga secretos y
+# exige que esté commiteada, para que el código y la memoria viajen juntos en el PR.
+# Corre en git y no en un hook de agente para cubrir Claude Code, Codex y pushes a mano.
+#
+# NUNCA agregar --all (la base de engram es global y tiene otros proyectos) ni
+# --include-prompts (subiría los prompts crudos a un repo público).
+set -uo pipefail
+
+repo_root=$(git rev-parse --show-toplevel)
+
+# Un push que solo borra ramas no sube nada: no hace falta exigir la memoria.
+has_updates=0
+while read -r _local_ref local_sha _remote_ref _remote_sha || [[ -n "${local_sha:-}" ]]; do
+  [[ -n "${local_sha:-}" && ! "$local_sha" =~ ^0+$ ]] && has_updates=1
+done
+(( has_updates == 1 )) || exit 0
+
+if ! command -v engram >/dev/null 2>&1; then
+  echo "Bloqueado: instalá Engram para compartir la memoria antes de pushear. Ver README.md." >&2
+  exit 1
+fi
+
+if ! ( cd "$repo_root" && engram sync >/dev/null ); then
+  echo "Bloqueado: no se pudo exportar la memoria de engram. Corregí el error y reintentá el push." >&2
+  exit 1
+fi
+
+bash "$repo_root/.githooks/check-engram-secrets" || exit 1
+
+if [[ -n "$(git -C "$repo_root" status --porcelain -- .engram 2>/dev/null)" ]]; then
+  echo "Bloqueado: hay memoria de engram sin commitear en .engram/." >&2
+  echo "Corré 'git add .engram && git commit -m \"Sincroniza la memoria de engram\"' y volvé a pushear." >&2
+  exit 1
+fi
+
+exit 0

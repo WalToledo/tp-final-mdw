@@ -123,6 +123,18 @@ Ambos paquetes se despliegan en Vercel como proyectos separados del mismo reposi
 
 En MongoDB Atlas, el acceso de red debe permitir `0.0.0.0/0`, porque Vercel no usa IPs fijas.
 
+## Memoria compartida (engram)
+
+Los dos integrantes trabajamos con agentes que usan [engram](https://github.com/Gentleman-Programming/engram) como memoria. La memoria de este proyecto viaja en el repo, en `.engram/`, para que cada uno vea las decisiones y el avance del otro.
+
+- **Activación:** `npm install` en `backend/` o `frontend/` configura `core.hooksPath` a `.githooks/`. Hace falta engram 3.5.2 o mayor.
+- **Exportar:** el `pre-push` corre `engram sync`, que exporta solo este proyecto y sin prompts. También lo hace el hook `SessionEnd` de Claude Code.
+- **Chequeo de secretos:** antes de pushear, `.githooks/check-engram-secrets` busca formatos de secretos y los valores reales de tu `.env` dentro de `.engram/`. Si encuentra algo, bloquea el push.
+- **Gate:** si quedó memoria sin commitear en `.engram/`, el push se bloquea hasta que la commitees.
+- **Importar:** `post-merge`, `post-checkout` y `post-rewrite` corren `engram sync --import`.
+
+Nunca usar `engram sync --all` ni `--include-prompts`: el repo es público.
+
 ## Usuarios de prueba
 
 TODO — se completan cuando esté cargado el seed (uno con rol `admin` y uno con rol `user`).

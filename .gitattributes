@@ -1,0 +1,4 @@
+# La memoria de engram viaja comprimida (ver README, "Memoria compartida"). Normalizarla la corrompe.
+.engram/chunks/*.jsonl.gz binary
+# Los hooks de git dejan de correr con CRLF ("bad interpreter: bash^M").
+.githooks/* text eol=lf
