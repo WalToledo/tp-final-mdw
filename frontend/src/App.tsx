@@ -1,6 +1,8 @@
 import { Route, Routes } from "react-router";
 import Layout from "./components/Layout";
+import AdminArtists from "./pages/admin/AdminArtists";
 import AdminHome from "./pages/admin/AdminHome";
+import ArtistDetail from "./pages/ArtistDetail";
 import Artists from "./pages/Artists";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -16,11 +18,13 @@ export default function App() {
         {/* Públicas */}
         <Route index element={<Home />} />
         <Route path="artists" element={<Artists />} />
+        <Route path="artists/:id" element={<ArtistDetail />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
         {/* Privadas (solo admin) */}
         <Route path="admin" element={<AdminHome />} />
+        <Route path="admin/artists" element={<AdminArtists />} />
 
         <Route path="*" element={<NotFound />} />
       </Route>
