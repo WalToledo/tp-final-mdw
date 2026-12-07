@@ -1,6 +1,6 @@
 # Especificación — Recitales (TP Final MDW 2026)
 
-**Última actualización:** 5/12/2026. **Estado:** `✅` = cumplido completo; vacío o con nota = pendiente o parcial (la nota dice qué falta). Se actualiza al mergear cada PR.
+**Última actualización:** 7/12/2026. **Estado:** `✅` = cumplido completo; vacío o con nota = pendiente o parcial (la nota dice qué falta). Se actualiza al mergear cada PR.
 
 Este documento traduce la consigna del Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana, 2026) a requisitos verificables para este proyecto.
 
@@ -74,7 +74,7 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 | RQ-DEP-1 | Frontend y backend desplegados con URL pública. | Dos proyectos en Vercel accesibles desde Chrome. | Backend desplegado; falta el frontend. |
 | RQ-DEP-2 | Base NoSQL en la nube. | MongoDB Atlas. | ✅ |
 | RQ-DEP-3 | Autenticación operativa en producción. | Registro, login y logout funcionan en la URL desplegada. | Backend listo; falta probarlo desde el frontend desplegado. |
-| RQ-DEP-4 | Datos de ejemplo en todos los modelos. | La cartelera y la lista de artistas no están vacías al corregir. |  |
+| RQ-DEP-4 | Datos de ejemplo en todos los modelos. | La cartelera y la lista de artistas no están vacías al corregir. | Seed listo (`npm run seed`); falta correrlo en producción. |
 
 ### 1.6 Coloquio (consigna 4.6)
 

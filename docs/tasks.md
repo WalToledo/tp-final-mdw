@@ -1,6 +1,6 @@
 # Backlog — Recitales
 
-**Última actualización:** 5/12/2026
+**Última actualización:** 7/12/2026
 
 **Estado:** en tablas, `✅` = hecho y vacío = pendiente; en listas, `[x]` = hecho y `[ ]` = pendiente. Se actualiza al mergear cada PR o completar cada tarea manual.
 
@@ -79,8 +79,8 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Contenido | Estado |
 |---|---|---|---|
-| PR-09 | Walter | Backend `artists`: modelo Mongoose, esquemas Zod, controlador y rutas (listar, detalle, crear 201, editar, baja lógica, baja física con 409 si tiene eventos). [RQ-BE-1 a RQ-BE-5] | ✅ (falta el 409 por eventos asociados, cuando exista `events`) |
-| PR-12 | Francisco | Backend `events`: modelo con referencia a `artists`, esquemas Zod, controlador y rutas (validar artista activo, populate). [RQ-BE-1 a RQ-BE-5] |  |
+| PR-09 | Walter | Backend `artists`: modelo Mongoose, esquemas Zod, controlador y rutas (listar, detalle, crear 201, editar, baja lógica, baja física con 409 si tiene eventos). [RQ-BE-1 a RQ-BE-5] | ✅ (el 409 por eventos asociados lo sumó Francisco en el PR #11) |
+| PR-12 | Francisco | Backend `events`: modelo con referencia a `artists`, esquemas Zod, controlador y rutas (validar artista activo, populate). [RQ-BE-1 a RQ-BE-5] | ✅ (PR #11) |
 
 ## Domingo 6/12 — Frontend de modelos y producción lista
 
@@ -88,10 +88,10 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Contenido | Estado |
 |---|---|---|---|
-| PR-10 | Walter | Admin `/admin/artists`: tabla, formulario de alta/edición y `ConfirmModal` en las bajas. [RQ-FE-4, RQ-FE-6] |  |
-| PR-11 | Walter | Público: `/artists` y `/artists/:id`. [RQ-FE-1, RQ-FE-5] |  |
-| PR-13 | Francisco | Admin `/admin/events`: tabla, formulario (selector de artista) y `ConfirmModal`. [RQ-FE-4, RQ-FE-6] |  |
-| PR-14 | Francisco | Público: cartelera en `/` y detalle `/events/:id`. [RQ-FE-1, RQ-FE-5] |  |
+| PR-10 | Walter | Admin `/admin/artists`: tabla, formulario de alta/edición y `ConfirmModal` en las bajas. [RQ-FE-4, RQ-FE-6] | ✅ (lo hizo Francisco en el PR #10) |
+| PR-11 | Walter | Público: `/artists` y `/artists/:id`. [RQ-FE-1, RQ-FE-5] | ✅ (lo hizo Francisco en el PR #10) |
+| PR-13 | Francisco | Admin `/admin/events`: tabla, formulario (selector de artista) y `ConfirmModal`. [RQ-FE-4, RQ-FE-6] | ✅ (PR #12) |
+| PR-14 | Francisco | Público: cartelera en `/` y detalle `/events/:id`. [RQ-FE-1, RQ-FE-5] | ✅ (PR #13) |
 
 > `ConfirmModal` lo crea quien llegue primero; el otro lo reutiliza.
 
@@ -99,7 +99,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Contenido | Estado |
 |---|---|---|---|
-| PR-15 | Walter | Seed de datos de ejemplo (artistas y eventos) y usuarios de prueba `admin` y `user`. [RQ-DEP-4] |  |
+| PR-15 | Walter | Seed de datos de ejemplo (artistas y eventos) y usuarios de prueba `admin` y `user`. [RQ-DEP-4] | ✅ (falta correrlo en producción) |
 | PR-16 | Francisco | README completo y revisado, `.env.example` al día. [RQ-DOC-*, RQ-REPO-7] |  |
 
 - [ ] Correr en Chrome, en producción, los pasos 1 a 8 de evaluación de `docs/spec.md` §5.

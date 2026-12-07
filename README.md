@@ -84,6 +84,8 @@ El detalle del diseño, el contrato de la API y los modelos están en [`docs/des
 | backend | `npm run dev` | Servidor con recarga automática. |
 | backend | `npm run build` | Compila TypeScript a `dist/`. |
 | backend | `npm run typecheck` | Verifica tipos sin compilar. |
+| backend | `npm run seed` | Carga los datos de ejemplo: admin, usuario de prueba, artistas y recitales. Se puede correr varias veces. |
+| backend | `npm run seed:admin` / `seed:user` / `seed:artists` / `seed:events` | Cada parte del seed por separado. `seed:events` necesita los artistas cargados. |
 | frontend | `npm run dev` | Servidor de desarrollo de Vite. |
 | frontend | `npm run build` | Verifica tipos y genera el build de producción. |
 | frontend | `npm run typecheck` | Verifica tipos sin compilar. |
@@ -137,4 +139,11 @@ Nunca usar `engram sync --all` ni `--include-prompts`: el repo es público.
 
 ## Usuarios de prueba
 
-TODO — se completan cuando esté cargado el seed (uno con rol `admin` y uno con rol `user`).
+`npm run seed` crea dos usuarios con los datos de `backend/.env`:
+
+| Rol | Variables |
+|---|---|
+| `admin` | `ADMIN_EMAIL`, `ADMIN_PASSWORD` |
+| `user` | `USER_EMAIL`, `USER_PASSWORD` |
+
+Las contraseñas no se publican en el repo: van en el correo de entrega.
