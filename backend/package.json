@@ -15,6 +15,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "seed:admin": "tsx --env-file-if-exists=.env src/scripts/seed-admin.ts",
     "seed:artists": "tsx --env-file-if-exists=.env src/scripts/seed-artists.ts",
+    "seed:events": "tsx --env-file-if-exists=.env src/scripts/seed-events.ts",
+    "seed:user": "tsx --env-file-if-exists=.env src/scripts/seed-user.ts",
+    "seed": "npm run seed:admin && npm run seed:user && npm run seed:artists && npm run seed:events",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
