@@ -3,11 +3,13 @@ import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import { requireAuth } from "../middlewares/auth.js";
 import { artistsRouter } from "./artists.routes.js";
+import { eventsRouter } from "./events.routes.js";
 
 // Router raíz de la API. Cada recurso se monta acá.
 export const apiRouter = Router();
 
 apiRouter.use("/artists", artistsRouter);
+apiRouter.use("/events", eventsRouter);
 
 // Usuario de la sesión actual: 200 con el usuario si está autenticado, 401 si no.
 apiRouter.get("/me", requireAuth, (req, res) => {
