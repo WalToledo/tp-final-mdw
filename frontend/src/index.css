@@ -211,6 +211,35 @@
     }
   }
 
+  .back-to-top {
+    @apply fixed right-4 z-20 grid size-11 place-items-center rounded-control border border-line/50 bg-stage/50 text-pink/80 backdrop-blur-sm hover:border-pink hover:bg-stage/90 hover:text-pink sm:right-6;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    opacity: 0;
+    transform: translateY(0.5rem);
+    transition:
+      opacity 200ms var(--ease-quick-out),
+      transform 200ms var(--ease-quick-out),
+      border-color 150ms ease-out,
+      background-color 150ms ease-out,
+      color 150ms ease-out;
+  }
+
+  .back-to-top[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .back-to-top:active {
+    transform: scale(0.96);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+      transform: none;
+      transition: opacity 150ms linear;
+    }
+  }
+
   .hero-title {
     @apply font-display uppercase;
     width: fit-content;

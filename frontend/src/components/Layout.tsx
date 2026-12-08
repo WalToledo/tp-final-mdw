@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { useEffect } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { api, useGetMeQuery } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
 import { authClient } from "../features/auth/authClient";
@@ -10,6 +11,12 @@ export default function Layout() {
   const me = isError ? undefined : data;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // El router declarativo no restaura el scroll: cada página nueva arranca desde arriba.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
 
   const logout = async () => {
     await authClient.signOut();
@@ -21,7 +28,7 @@ export default function Layout() {
     <div className="flex min-h-dvh flex-col">
       <header className="site-header">
         <nav className="site-width site-nav">
-          <NavLink to="/" className="wordmark" aria-label="Recitales">
+          <NavLink to="/" className="wordmark" aria-label="Recitales" onClick={() => window.scrollTo({ top: 0 })}>
             <Logo />
           </NavLink>
           <NavLink to="/" end className="nav-link">

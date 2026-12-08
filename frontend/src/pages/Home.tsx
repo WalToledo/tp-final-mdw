@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import BackToTop from "../components/BackToTop";
 import { useGetHealthQuery } from "../app/api";
 import { apiErrorMessage } from "../features/artists/artistsApi";
 import { formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
@@ -81,6 +82,7 @@ export default function Home() {
         Estado de la API:{" "}
         {isLoading ? "consultando…" : isError ? "sin conexión" : `${data?.status} (base: ${data?.db})`}
       </p>
+      <BackToTop />
     </section>
   );
 }
