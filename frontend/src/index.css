@@ -189,8 +189,20 @@
     background: var(--color-surface) url("./assets/escenario.webp") 68% 49% / cover no-repeat;
   }
 
-  .home-hero .hero-cta {
-    @apply border-amber bg-amber text-stage hover:bg-ink hover:border-ink px-5 text-base;
+  .hero-cta {
+    @apply inline-flex min-h-11 items-center gap-2 text-lg font-bold text-pink;
+    text-shadow: 0 1px 12px rgb(11 7 16 / 0.9);
+  }
+
+  .hero-cta svg {
+    transition: transform 200ms var(--ease-quick-out);
+  }
+
+  /* La flecha baja un poco al pasar el mouse: muestra hacia dónde lleva el enlace. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero-cta:hover svg {
+      transform: translateY(3px);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

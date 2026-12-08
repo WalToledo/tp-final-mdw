@@ -21,8 +21,11 @@ export default function Home() {
           <span>de la ciudad</span>
         </h1>
         {/* El hero tapa la agenda en pantallas chicas: este enlace avisa que abajo están las fechas. */}
-        <a href="#proximas-fechas" className="btn hero-cta">
+        <a href="#proximas-fechas" className="hero-cta">
           Ver próximas fechas
+          <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
+            <path d="M8 2v11M3 8.5 8 13.5 13 8.5" fill="none" stroke="currentColor" strokeWidth="2" />
+          </svg>
         </a>
       </header>
 
