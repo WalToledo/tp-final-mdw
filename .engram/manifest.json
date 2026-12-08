@@ -96,6 +96,14 @@
       "sessions": 0,
       "memories": 0,
       "prompts": 1
+    },
+    {
+      "id": "c583bdd4",
+      "created_by": "ftbl",
+      "created_at": "2026-12-08T17:08:58Z",
+      "sessions": 0,
+      "memories": 1,
+      "prompts": 3
     }
   ]
 }
