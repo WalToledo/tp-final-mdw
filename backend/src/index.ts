@@ -8,6 +8,8 @@ import { apiRouter } from "./routes/index.js";
 import { docsRouter } from "./routes/docs.routes.js";
 
 const app = express();
+// En Vercel, la IP real del cliente llega en X-Forwarded-For (la usa el rate limit del agente).
+if (env.isVercel) app.set("trust proxy", true);
 
 // Better Auth va ANTES de express.json(): necesita leer el body crudo del request.
 app.all("/api/auth/*splat", async (req, res) => toNodeHandler(await getAuth())(req, res));

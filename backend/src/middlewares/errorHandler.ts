@@ -34,6 +34,11 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
       : res.status(400).json({ error: `Subida inválida: ${err.message}` });
   }
 
+  // express.json(): JSON mal formado → 400; cuerpo demasiado grande → 413.
+  const bodyError = (err as { type?: string }).type;
+  if (bodyError === "entity.parse.failed") return res.status(400).json({ error: "El cuerpo no es un JSON válido" });
+  if (bodyError === "entity.too.large") return res.status(413).json({ error: "El cuerpo del pedido es demasiado grande" });
+
   if (err instanceof HttpError) {
     return res.status(err.status).json({
       error: err.message,
