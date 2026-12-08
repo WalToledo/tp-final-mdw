@@ -14,7 +14,7 @@ export async function login(page: Page, role: "admin" | "user") {
   const { email, password } = credentials()[role];
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).not.toHaveURL(/\/login/);
 }

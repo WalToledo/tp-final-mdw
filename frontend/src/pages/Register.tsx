@@ -1,20 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
+import PasswordInput from "../components/PasswordInput";
 import { z } from "zod";
 import { api } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
 import { authClient } from "../features/auth/authClient";
 import GoogleButton from "../features/auth/GoogleButton";
 
-// Mismas reglas que Better Auth (contraseña de 8 a 128 caracteres), para avisar antes de enviar.
+// Mismas reglas que el backend (backend/src/lib/auth.ts), para avisar antes de enviar.
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Ingresá tu nombre (al menos 2 caracteres)").max(100, "El nombre es demasiado largo"),
   email: z.string().trim().min(1, "Ingresá tu email").pipe(z.email("Email inválido")),
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .max(128, "La contraseña no puede superar los 128 caracteres"),
+    .max(128, "La contraseña no puede superar los 128 caracteres")
+    .regex(/[a-z]/, "La contraseña debe tener al menos una minúscula")
+    .regex(/[A-Z]/, "La contraseña debe tener al menos una mayúscula")
+    .regex(/[0-9]/, "La contraseña debe tener al menos un número"),
 });
 
 type RegisterForm = z.infer<typeof registerSchema>;
@@ -82,17 +86,20 @@ export default function Register() {
 
         <div className="space-y-1.5">
           <label htmlFor="password" className={labelClass}>Contraseña</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? "password-error" : undefined}
+            aria-describedby={errors.password ? "password-error" : "password-hint"}
             className={inputClass}
             {...register("password")}
           />
-          {errors.password && (
+          {errors.password ? (
             <p id="password-error" className="field-error">{errors.password.message}</p>
+          ) : (
+            <p id="password-hint" className="text-sm text-muted">
+              Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.
+            </p>
           )}
         </div>
 

@@ -2,6 +2,7 @@
 // Las credenciales salen de ADMIN_EMAIL, ADMIN_PASSWORD y ADMIN_NAME; nunca se escriben en el código.
 import mongoose from "mongoose";
 import { getAuth } from "../lib/auth.js";
+import { ensureUser } from "./ensure-user.js";
 
 const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password, ADMIN_NAME: name = "Administrador" } = process.env;
 if (!email || !password) {
@@ -12,10 +13,7 @@ if (!email || !password) {
 const auth = await getAuth();
 const users = mongoose.connection.db!.collection("user");
 
-if (!(await users.findOne({ email }))) {
-  await auth.api.signUpEmail({ body: { email, password, name } });
-  console.log(`Usuario creado: ${email}`);
-}
+await ensureUser(auth, email, password, name);
 // El plugin admin solo deja cambiar roles a otro admin, así que el primero se promueve directo en la base.
 await users.updateOne({ email }, { $set: { role: "admin" } });
 console.log(`${email} ahora tiene rol admin.`);

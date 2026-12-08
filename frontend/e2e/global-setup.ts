@@ -9,8 +9,8 @@ import { e2eSlot } from "./env";
 export default function globalSetup() {
   const { slot, credentialsFile } = e2eSlot();
   const credentials = {
-    admin: { email: `admin-${slot}@e2e.test`, password: randomBytes(12).toString("base64url"), name: "Admin E2E" },
-    user: { email: `user-${slot}@e2e.test`, password: randomBytes(12).toString("base64url"), name: "Usuario E2E" },
+    admin: { email: `admin-${slot}@e2e.test`, password: `${randomBytes(12).toString("base64url")}Aa1`, name: "Admin E2E" },
+    user: { email: `user-${slot}@e2e.test`, password: `${randomBytes(12).toString("base64url")}Aa1`, name: "Usuario E2E" },
   };
 
   dropTestDatabase();

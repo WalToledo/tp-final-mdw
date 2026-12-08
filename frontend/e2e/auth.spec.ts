@@ -6,7 +6,8 @@ test.use({ trace: "off" });
 
 test("el registro crea una sesión con el rol user", async ({ page }) => {
   const email = `${unique("registro").replace(" ", "-")}@e2e.test`;
-  const password = randomBytes(18).toString("base64url");
+  // El sufijo garantiza las reglas de contraseña (mayúscula, minúscula y número).
+  const password = `${randomBytes(18).toString("base64url")}Aa1`;
   await page.goto("/register");
 
   const main = page.getByRole("main");
@@ -24,6 +25,31 @@ test("el registro crea una sesión con el rol user", async ({ page }) => {
   const { user } = await me.json();
   expect(user.role).toBe("user");
   expect(user.email === email, "La sesión corresponde a la cuenta recién creada").toBe(true);
+});
+
+test("el registro exige una contraseña con mayúscula, minúscula y número", async ({ page, request }) => {
+  await page.goto("/register");
+  const main = page.getByRole("main");
+  await main.getByLabel("Nombre", { exact: true }).fill("Usuario débil E2E");
+  await main.getByLabel("Email", { exact: true }).fill(`${unique("debil").replace(" ", "-")}@e2e.test`);
+  const field = main.getByLabel("Contraseña", { exact: true });
+  await field.fill("solominusculas1");
+  await main.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await expect(main.getByText("La contraseña debe tener al menos una mayúscula", { exact: true })).toBeVisible();
+
+  // El botón del ojo muestra y oculta lo que se escribió.
+  await expect(field).toHaveAttribute("type", "password");
+  await main.getByRole("button", { name: "Mostrar contraseña" }).click();
+  await expect(field).toHaveAttribute("type", "text");
+  await main.getByRole("button", { name: "Ocultar contraseña" }).click();
+  await expect(field).toHaveAttribute("type", "password");
+
+  // El backend aplica la misma regla aunque se saltee el formulario.
+  const res = await request.post("/api/auth/sign-up/email", {
+    data: { name: "Usuario débil E2E", email: `${unique("debil-api").replace(" ", "-")}@e2e.test`, password: "SinNumeros" },
+  });
+  expect(res.status()).toBe(400);
+  expect((await res.json()).message).toBe("La contraseña debe tener al menos un número");
 });
 
 test("el inicio de sesión con campos vacíos muestra los errores de ambos campos", async ({ page }) => {

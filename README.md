@@ -130,7 +130,7 @@ Los archivos `.env` **no se versionan**. Cada paquete incluye un `.env.example` 
 | `BETTER_AUTH_SECRET` | Sí | Secreto aleatorio para firmar las sesiones. Se genera con `openssl rand -base64 32`. |
 | `BETTER_AUTH_URL` | Sí | URL pública por la que se accede a la API. En producción es la URL del frontend, porque `/api` se reenvía desde ahí. |
 | `FRONTEND_URL` | Sí | Origen del frontend considerado confiable. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Para el seed | Datos del administrador que crea `npm run seed:admin`. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Para el seed | Datos del administrador que crea `npm run seed:admin`. Si ya existe, el seed le pone esta contraseña. |
 | `USER_EMAIL`, `USER_PASSWORD`, `USER_NAME` | Para el seed | Datos del usuario de prueba con rol `user` que crea `npm run seed:user`. |
 | `GOOGLE_CLIENT_ID` | No | Client ID OAuth de Google Cloud Console. Sin las dos variables de Google, el login con Google queda deshabilitado. |
 | `GOOGLE_CLIENT_SECRET` | No | Client secret OAuth de Google Cloud Console. |
@@ -155,7 +155,7 @@ npm run test:e2e
 
 Levanta el backend y el frontend en puertos propios (3100 y 5174) contra una **base aparte** (`recitales-e2e`) en el mismo cluster de `backend/.env`. La base se borra y se carga con el seed al empezar, y se elimina al terminar: nunca toca los datos reales. El admin y el usuario de prueba se crean con contraseñas al azar en `frontend/e2e/.auth/` (ignorado por git). Para correr dos suites a la vez, `E2E_SLOT=2` usa otros puertos y otra base.
 
-Son 31 tests. Además del procedimiento de evaluación, cubren la gestión de usuarios, roles y sesiones, la subida de imágenes de artistas y pósters, y el agente. Dos detalles:
+Son 32 tests. Además del procedimiento de evaluación, cubren la gestión de usuarios, roles y sesiones, la subida de imágenes de artistas y pósters, y el agente. Dos detalles:
 
 - El test de subida escribe una imagen de 1×1 px en el store real de Vercel Blob, así que necesita `BLOB_READ_WRITE_TOKEN`.
 - El test del agente llama a Gemini de verdad; si el proveedor responde 503 (cuota o demanda alta), el test se saltea en lugar de fallar.

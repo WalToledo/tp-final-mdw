@@ -2,6 +2,7 @@
 // Las credenciales salen de USER_EMAIL, USER_PASSWORD y USER_NAME; nunca se escriben en el código.
 import mongoose from "mongoose";
 import { getAuth } from "../lib/auth.js";
+import { ensureUser } from "./ensure-user.js";
 
 const { USER_EMAIL: email, USER_PASSWORD: password, USER_NAME: name = "Usuario de prueba" } = process.env;
 if (!email || !password) {
@@ -12,10 +13,7 @@ if (!email || !password) {
 const auth = await getAuth();
 const users = mongoose.connection.db!.collection("user");
 
-if (!(await users.findOne({ email }))) {
-  await auth.api.signUpEmail({ body: { email, password, name } });
-  console.log(`Usuario creado: ${email}`);
-}
+await ensureUser(auth, email, password, name);
 // Si alguien lo promovió a admin probando el panel, vuelve a user para que la demo de permisos (403) funcione.
 await users.updateOne({ email }, { $set: { role: "user" } });
 console.log(`${email} tiene rol user.`);
