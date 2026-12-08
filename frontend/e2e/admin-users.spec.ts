@@ -8,7 +8,7 @@ test("el admin busca un usuario por email y le cambia el rol con confirmación (
   // Cuenta nueva creada por la API, en un contexto aparte del navegador del admin.
   const email = `${unique("rol").replace(" ", "-")}@e2e.test`;
   const signUp = await request.post("/api/auth/sign-up/email", {
-    data: { name: "Usuario Rol E2E", email, password: randomBytes(18).toString("base64url") },
+    data: { name: "Usuario Rol E2E", email, password: `${randomBytes(18).toString("base64url")}Aa1` },
   });
   expect(signUp.ok()).toBe(true);
 
@@ -55,7 +55,7 @@ test("el rol user no puede listar usuarios desde la API del plugin admin", async
 test("el admin ve las sesiones activas de un usuario y las revoca (OPT-SES)", async ({ page, request, playwright }) => {
   // La cuenta nueva queda con una sesión iniciada en `request` (el registro también inicia sesión).
   const email = `${unique("sesion").replace(" ", "-")}@e2e.test`;
-  const password = randomBytes(18).toString("base64url");
+  const password = `${randomBytes(18).toString("base64url")}Aa1`;
   expect((await request.post("/api/auth/sign-up/email", { data: { name: "Usuario Sesión E2E", email, password } })).ok()).toBe(true);
   expect((await request.get("/api/me")).status()).toBe(200);
 

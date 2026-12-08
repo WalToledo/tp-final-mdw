@@ -120,6 +120,14 @@
       "sessions": 1,
       "memories": 1,
       "prompts": 0
+    },
+    {
+      "id": "46fafcc2",
+      "created_by": "waltertoledo",
+      "created_at": "2026-12-08T18:15:30.119844954Z",
+      "sessions": 1,
+      "memories": 1,
+      "prompts": 0
     }
   ]
 }

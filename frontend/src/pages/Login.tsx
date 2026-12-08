@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import PasswordInput from "../components/PasswordInput";
 import { z } from "zod";
 import { api } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
@@ -72,9 +73,8 @@ export default function Login() {
 
         <div className="space-y-1.5">
           <label htmlFor="password" className="form-label">Contraseña</label>
-          <input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? "password-error" : undefined}

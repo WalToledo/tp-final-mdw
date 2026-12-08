@@ -496,6 +496,10 @@
     @apply h-11 w-full min-w-0 rounded-control border border-control bg-field px-3 text-base text-ink;
   }
 
+  .password-toggle {
+    @apply absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-control text-muted hover:text-ink;
+  }
+
   select.input {
     text-overflow: ellipsis;
   }
