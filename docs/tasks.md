@@ -35,13 +35,13 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 - [ ] Correr `npm run seed:admin` contra la base real para crear el admin de prueba.
 
 **Viernes/sábado — para los opcionales (adelantarlas, la configuración de terceros tarda)**
-- [ ] **Google Cloud Console** (OPT-GOO):
+- [x] **Google Cloud Console** (OPT-GOO):
   - Crear un proyecto y configurar la pantalla de consentimiento OAuth (tipo *External*, agregar los mails de ambos y del docente como usuarios de prueba, o publicarla).
   - Crear credenciales *OAuth client ID* de tipo *Web application*.
   - *Authorized redirect URIs*: `https://<frontend>.vercel.app/api/auth/callback/google` y `http://localhost:5173/api/auth/callback/google`.
   - Cargar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en el proyecto backend de Vercel y en el `.env` local.
-- [ ] **Vercel Blob** (OPT-IMG): en Vercel, *Storage → Create → Blob*, store con acceso público, y conectarlo al proyecto **backend** (crea `BLOB_READ_WRITE_TOKEN`). Copiar el token al `.env` local.
-- [ ] **API key del LLM** (OPT-LLM): crear una key gratuita de Google AI Studio y cargarla como `GOOGLE_GENERATIVE_AI_API_KEY` en el backend de Vercel y en el `.env` local. *(Proveedor a confirmar, ver `docs/design.md` §11.6.)*
+- [x] **Vercel Blob** (OPT-IMG): en Vercel, *Storage → Create → Blob*, store con acceso público, y conectarlo al proyecto **backend** (crea `BLOB_READ_WRITE_TOKEN`). Copiar el token al `.env` local.
+- [x] **API key del LLM** (OPT-LLM): crear una key gratuita de Google AI Studio y cargarla como `GOOGLE_GENERATIVE_AI_API_KEY` en el backend de Vercel y en el `.env` local. *(Proveedor a confirmar, ver `docs/design.md` §11.6.)*
 
 ---
 
@@ -129,7 +129,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Opcional | Contenido | Estado |
 |---|---|---|---|---|
-| PR-25 | Walter | OPT-GOO | Provider `google` en Better Auth, variables de entorno y prueba del callback en producción. |  |
+| PR-25 | Walter | OPT-GOO | Provider `google` en Better Auth, variables de entorno y prueba del callback en producción. | ✅ (cliente OAuth publicado y variables en Vercel) |
 | PR-26 | Francisco | OPT-GOO | Botón "Ingresar con Google" en login y registro, `errorCallbackURL` y mensaje de error visible si el flujo falla. |  |
 | PR-27 | Walter | OPT-LLM | `POST /api/agent` con Vercel AI SDK: herramientas `searchArtists` y `getArtistDetail`, rate limit básico y manejo de errores del proveedor. |  |
 | PR-28 | Francisco | OPT-LLM | Herramienta `searchEvents` (por artista, género o rango de fechas) en el backend + interfaz de chat en el frontend (`/asistente`). |  |
