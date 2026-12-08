@@ -190,7 +190,7 @@
   }
 
   .home-hero .hero-cta {
-    @apply border-ink/30 bg-stage/85 text-ink backdrop-blur-sm hover:border-pink;
+    @apply border-amber bg-amber text-stage hover:bg-ink hover:border-ink px-5 text-base;
   }
 
   @media (prefers-reduced-motion: no-preference) {
