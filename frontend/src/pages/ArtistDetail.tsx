@@ -6,7 +6,9 @@ import { formatDate, formatPrice, today, useGetEventsQuery } from "../features/e
 export default function ArtistDetail() {
   const { id = "" } = useParams();
   const { data: artist, isLoading, error } = useGetArtistQuery(id);
-  const { data: events } = useGetEventsQuery({ artist: id, from: today() }, { skip: !artist });
+  // shortcut: muestra hasta 50 fechas del artista sin paginar; alcanza para la cartelera actual.
+  const { data: eventsPage } = useGetEventsQuery({ artist: id, from: today(), limit: 50 }, { skip: !artist });
+  const events = eventsPage?.data;
 
   return (
     <section className="space-y-8">

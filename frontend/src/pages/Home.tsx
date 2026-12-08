@@ -1,5 +1,7 @@
 import { Link } from "react-router";
+import { useState } from "react";
 import BackToTop from "../components/BackToTop";
+import Pagination from "../components/Pagination";
 import { useGetHealthQuery } from "../app/api";
 import { apiErrorMessage } from "../features/artists/artistsApi";
 import { formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
@@ -12,7 +14,9 @@ const timeFormat = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "
 
 export default function Home() {
   const { data, isLoading, isError } = useGetHealthQuery();
-  const { data: events, isLoading: loadingEvents, error } = useGetEventsQuery({ from: today() });
+  const [page, setPage] = useState(1);
+  const { data: eventsPage, isLoading: loadingEvents, error } = useGetEventsQuery({ from: today(), page, limit: 10 });
+  const events = eventsPage?.data;
 
   return (
     <section className="space-y-8 lg:space-y-10">
@@ -76,6 +80,7 @@ export default function Home() {
           ))}
         </ul>
       )}
+      {eventsPage && <Pagination page={eventsPage.page} totalPages={eventsPage.totalPages} onChange={setPage} />}
 
       {/* Indicador temporal para verificar el deploy (frontend → /api → backend → Atlas). */}
       <p className="border-t border-line pt-4 text-xs text-muted">

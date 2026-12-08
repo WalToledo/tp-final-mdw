@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginationQuerySchema } from "./pagination.schema.js";
 
 const objectId = (message: string) => z.string({ error: message }).regex(/^[0-9a-f]{24}$/i, message);
 const date = z.coerce.date({ error: "La fecha debe ser válida (ISO 8601, por ejemplo 2027-03-20T21:00:00Z)" });
@@ -25,7 +26,7 @@ export const createEventSchema = eventSchema.extend({
 
 export const updateEventSchema = eventSchema.partial();
 
-export const listEventsQuerySchema = z.object({
+export const listEventsQuerySchema = paginationQuerySchema.extend({
   from: date.optional(),
   to: date.optional(),
   artist: objectId("artist debe ser un id válido").optional(),

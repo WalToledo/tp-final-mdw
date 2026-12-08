@@ -24,7 +24,7 @@ async function assertActiveArtist(id: string) {
 }
 
 export async function listEvents(req: Request, res: Response) {
-  const { from, to, artist, includeInactive } = listEventsQuerySchema.parse(req.query);
+  const { from, to, artist, includeInactive, page, limit } = listEventsQuerySchema.parse(req.query);
 
   const filter: Record<string, unknown> = {};
   if (includeInactive === "true") {
@@ -37,7 +37,16 @@ export async function listEvents(req: Request, res: Response) {
   if (from || to) filter.date = { ...(from && { $gte: from }), ...(to && { $lte: to }) };
   if (artist) filter.artist = artist;
 
-  res.json({ data: await Event.find(filter).sort({ date: 1 }).populate("artist", ARTIST_FIELDS) });
+  const [data, total] = await Promise.all([
+    Event.find(filter)
+      .sort({ date: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate("artist", ARTIST_FIELDS),
+    Event.countDocuments(filter),
+  ]);
+
+  res.json({ data, page, limit, total, totalPages: Math.ceil(total / limit) });
 }
 
 export async function getEvent(req: Request<{ id: string }>, res: Response) {
