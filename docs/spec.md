@@ -22,13 +22,13 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 
 | ID | Requisito | Criterio de aceptación | Estado |
 |---|---|---|---|
-| RQ-REPO-1 | Monorepo en GitHub con `backend/` y `frontend/`, ambos integrantes como colaboradores. | El repositorio existe y los dos figuran en *Settings → Collaborators*. | Pendiente: Francisco tiene que aceptar la invitación. |
+| RQ-REPO-1 | Monorepo en GitHub con `backend/` y `frontend/`, ambos integrantes como colaboradores. | El repositorio existe y los dos figuran en *Settings → Collaborators*. | ✅ |
 | RQ-REPO-2 | Todo cambio entra por Pull Request a `main`; no hay commits directos. | Regla de protección activa en `main`. Todos los commits de `main` provienen de merges de PR. | ✅ (salvo el commit inicial, anterior a la protección) |
 | RQ-REPO-3 | Cada PR tiene descripción: qué se agregó o modificó y cómo verificarlo. | Ningún PR mergeado tiene la descripción vacía. | ✅ |
 | RQ-REPO-4 | Historial de commits granular y con mensajes descriptivos. | No existe un único commit final; los mensajes explican el cambio. | ✅ |
-| RQ-REPO-5 | Cada integrante tiene PRs propios que abarcan backend y frontend de su modelo. | Hay al menos un PR de autoría de Walter sobre `artists` en backend y frontend, e ídem Francisco sobre `events`. | Walter: backend de `artists` hecho, falta frontend. Francisco: pendiente. |
+| RQ-REPO-5 | Cada integrante tiene PRs propios que abarcan backend y frontend de su modelo. | Hay al menos un PR de autoría de Walter sobre `artists` en backend y frontend, e ídem Francisco sobre `events`. | ✅ Walter: #6 (backend) y #17 (frontend); Francisco: #11 (backend), #12 y #13 (frontend). |
 | RQ-REPO-6 | Ningún secreto versionado, ni siquiera en commits anteriores. | `git log --all -- "*.env"` no devuelve resultados. No hay cadenas de conexión ni claves en el historial. | ✅ |
-| RQ-REPO-7 | `.env.example` con todas las variables requeridas, sin valores reales. | `backend/.env.example` y `frontend/.env.example` listan todas las variables que usa el código. | Backend listo; `frontend/.env.example` llega con PR-03. |
+| RQ-REPO-7 | `.env.example` con todas las variables requeridas, sin valores reales. | `backend/.env.example` y `frontend/.env.example` listan todas las variables que usa el código. | ✅ |
 
 ### 1.2 README profesional (consigna 4.2)
 
@@ -38,43 +38,43 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 | RQ-DOC-2 | Integrantes y modelo a cargo de cada uno. | Tabla con nombre, apellido y modelo. | ✅ |
 | RQ-DOC-3 | Stack tecnológico y breve descripción de la arquitectura. | Sección presente y coherente con `docs/design.md`. | ✅ |
 | RQ-DOC-4 | Requisitos previos e instrucciones de instalación y ejecución local. | Siguiendo los pasos en una máquina limpia, la app corre localmente. | Falta probar en una máquina limpia, con el frontend incluido. |
-| RQ-DOC-5 | Descripción de las variables de entorno. | Cada variable de los `.env.example` está explicada. | Faltan las variables `ADMIN_*` del seed. |
+| RQ-DOC-5 | Descripción de las variables de entorno. | Cada variable de los `.env.example` está explicada. | Al README le faltan las variables `ADMIN_*` y `USER_*` de los seeds (se suman en PR-29). |
 | RQ-DOC-6 | Redacción profesional, ortografía correcta, formato consistente. | Revisión cruzada entre los dos integrantes antes de entregar. | Falta la revisión cruzada final. |
 
 ### 1.3 Backend (consigna 4.3)
 
 | ID | Requisito | Criterio de aceptación | Estado |
 |---|---|---|---|
-| RQ-BE-1 | Un modelo por integrante con al menos 4 atributos de al menos 3 tipos distintos. | `artists` y `events` cumplen (ver `docs/design.md`). | `artists` cumple; falta `events`. |
-| RQ-BE-2 | API RESTful con CRUD completo por modelo: `GET /api/<recurso>`, `GET /api/<recurso>/:id`, `POST /api/<recurso>`, `PUT`/`PATCH /api/<recurso>/:id`, `DELETE /api/<recurso>/:id`. | Los cinco endpoints responden para `artists` y para `events`. | `artists` hecho; falta `events`. |
-| RQ-BE-3 | Baja lógica y baja física. | Cada modelo permite desactivar (`active: false`) y eliminar definitivamente. | `artists` hecho; falta `events`. |
-| RQ-BE-4 | Validación de entrada en alta y modificación, con 400 y mensajes claros. | Un `POST`/`PATCH` con datos inválidos devuelve 400 con un mensaje por campo. | `artists` hecho; falta `events`. |
-| RQ-BE-5 | Códigos HTTP correctos: 201, 400, 401, 403, 404. | Creación → 201; datos inválidos → 400; sin sesión → 401; rol `user` en escritura → 403; id inexistente → 404. | `artists` hecho (201/400/401/403/404); falta `events`. |
-| RQ-BE-6 | Registro, inicio y cierre de sesión con usuarios y sesiones persistidos en la base. | Las colecciones de usuarios y sesiones de Better Auth existen en Atlas y se actualizan. | ✅ (probado en local; en producción, ver RQ-DEP-3) |
-| RQ-BE-7 | Roles `user` y `admin`; todo usuario registrado recibe `user` por defecto. | Un registro nuevo queda con `role: "user"` en la base. | ✅ (probado en local; en producción, ver RQ-DEP-3) |
+| RQ-BE-1 | Un modelo por integrante con al menos 4 atributos de al menos 3 tipos distintos. | `artists` y `events` cumplen (ver `docs/design.md`). | ✅ |
+| RQ-BE-2 | API RESTful con CRUD completo por modelo: `GET /api/<recurso>`, `GET /api/<recurso>/:id`, `POST /api/<recurso>`, `PUT`/`PATCH /api/<recurso>/:id`, `DELETE /api/<recurso>/:id`. | Los cinco endpoints responden para `artists` y para `events`. | ✅ |
+| RQ-BE-3 | Baja lógica y baja física. | Cada modelo permite desactivar (`active: false`) y eliminar definitivamente. | ✅ |
+| RQ-BE-4 | Validación de entrada en alta y modificación, con 400 y mensajes claros. | Un `POST`/`PATCH` con datos inválidos devuelve 400 con un mensaje por campo. | ✅ |
+| RQ-BE-5 | Códigos HTTP correctos: 201, 400, 401, 403, 404. | Creación → 201; datos inválidos → 400; sin sesión → 401; rol `user` en escritura → 403; id inexistente → 404. | ✅ |
+| RQ-BE-6 | Registro, inicio y cierre de sesión con usuarios y sesiones persistidos en la base. | Las colecciones de usuarios y sesiones de Better Auth existen en Atlas y se actualizan. | ✅ |
+| RQ-BE-7 | Roles `user` y `admin`; todo usuario registrado recibe `user` por defecto. | Un registro nuevo queda con `role: "user"` en la base. | ✅ |
 
 ### 1.4 Frontend (consigna 4.4)
 
 | ID | Requisito | Criterio de aceptación | Estado |
 |---|---|---|---|
-| RQ-FE-1 | Ruta pública que muestra datos del backend. | `/` (cartelera) y `/artists` muestran datos reales de Atlas sin iniciar sesión. |  |
+| RQ-FE-1 | Ruta pública que muestra datos del backend. | `/` (cartelera) y `/artists` muestran datos reales de Atlas sin iniciar sesión. | ✅ |
 | RQ-FE-2 | Inicio de sesión y registro con validaciones y errores visibles. | Campos vacíos y credenciales inválidas muestran mensajes en pantalla. | ✅ |
 | RQ-FE-3 | Cierre de sesión con redirección al inicio. | Al cerrar sesión se navega a `/`. | ✅ |
-| RQ-FE-4 | Ruta privada de administración con CRUD de cada modelo. | `/admin/artists` y `/admin/events` permiten listar, crear, editar y eliminar. |  |
-| RQ-FE-5 | Las operaciones del CRUD se reflejan en la vista pública. | Crear, editar o dar de baja en admin cambia lo que se ve en `/` y `/artists`. |  |
-| RQ-FE-6 | Modal de confirmación antes de toda eliminación, con cancelar y confirmar. | Toda baja (lógica o física) abre un modal; cancelar no modifica nada. |  |
+| RQ-FE-4 | Ruta privada de administración con CRUD de cada modelo. | `/admin/artists` y `/admin/events` permiten listar, crear, editar y eliminar. | ✅ |
+| RQ-FE-5 | Las operaciones del CRUD se reflejan en la vista pública. | Crear, editar o dar de baja en admin cambia lo que se ve en `/` y `/artists`. | ✅ |
+| RQ-FE-6 | Modal de confirmación antes de toda eliminación, con cancelar y confirmar. | Toda baja (lógica o física) abre un modal; cancelar no modifica nada. | ✅ |
 | RQ-FE-7 | Ruta privada sin sesión → redirige a login; rol `user` no accede al panel. | Abrir `/admin` sin sesión lleva a `/login`; con rol `user` se bloquea el acceso. | ✅ |
 | RQ-FE-8 | Formularios con validación del lado del cliente. | Los formularios usan React Hook Form + Zod y muestran errores antes de enviar. | ✅ |
-| RQ-FE-9 | Manejo de estado global. | Redux Toolkit + RTK Query en uso. |  |
+| RQ-FE-9 | Manejo de estado global. | Redux Toolkit + RTK Query en uso. | ✅ |
 
 ### 1.5 Despliegue (consigna 4.5)
 
 | ID | Requisito | Criterio de aceptación | Estado |
 |---|---|---|---|
-| RQ-DEP-1 | Frontend y backend desplegados con URL pública. | Dos proyectos en Vercel accesibles desde Chrome. | Backend desplegado; falta el frontend. |
+| RQ-DEP-1 | Frontend y backend desplegados con URL pública. | Dos proyectos en Vercel accesibles desde Chrome. | ✅ https://recitales.vercel.app (frontend) y https://recitales-api.vercel.app (API). |
 | RQ-DEP-2 | Base NoSQL en la nube. | MongoDB Atlas. | ✅ |
-| RQ-DEP-3 | Autenticación operativa en producción. | Registro, login y logout funcionan en la URL desplegada. | Backend listo; falta probarlo desde el frontend desplegado. |
-| RQ-DEP-4 | Datos de ejemplo en todos los modelos. | La cartelera y la lista de artistas no están vacías al corregir. | Seed listo (`npm run seed`); falta correrlo en producción. |
+| RQ-DEP-3 | Autenticación operativa en producción. | Registro, login y logout funcionan en la URL desplegada. | ✅ |
+| RQ-DEP-4 | Datos de ejemplo en todos los modelos. | La cartelera y la lista de artistas no están vacías al corregir. | ✅ |
 
 ### 1.6 Coloquio (consigna 4.6)
 
@@ -89,7 +89,7 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 
 | ID | Requisito | Estado |
 |---|---|---|
-| RNF-1 | TypeScript en backend y frontend, en modo `strict`. No se acepta JavaScript sin tipar. | Backend listo; el frontend (también `strict`) llega con PR-03. |
+| RNF-1 | TypeScript en backend y frontend, en modo `strict`. No se acepta JavaScript sin tipar. | ✅ |
 | RNF-2 | Base de datos NoSQL (MongoDB Atlas). | ✅ |
 | RNF-3 | Arquitectura API REST. | ✅ |
 | RNF-4 | La corrección se hace en Google Chrome: probar ahí antes de entregar. |  |
