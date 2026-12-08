@@ -190,7 +190,7 @@
   }
 
   .hero-cta {
-    @apply inline-flex min-h-11 items-center gap-2 text-lg font-bold text-pink;
+    @apply inline-flex min-h-11 items-center gap-2 text-lg font-bold text-pink lg:text-2xl;
     text-shadow: 0 1px 12px rgb(11 7 16 / 0.9);
   }
 
