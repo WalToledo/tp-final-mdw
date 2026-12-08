@@ -70,16 +70,17 @@
   }
 
   .site-header {
-    @apply z-10 border-b border-line bg-stage;
+    @apply sticky top-0 z-30 border-b border-line bg-stage;
+  }
+
+  /* Los anclas quedan debajo del header fijo (en mobile ocupa dos filas). */
+  html {
+    scroll-padding-top: 8rem;
   }
 
   @media (min-width: 48rem) {
     html {
       scroll-padding-top: 6rem;
-    }
-
-    .site-header {
-      @apply sticky top-0;
     }
   }
 
