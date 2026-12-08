@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import ConfirmModal from "../../components/ConfirmModal";
+import Pagination from "../../components/Pagination";
 import ArtistForm from "../../features/artists/ArtistForm";
 import {
   type Artist,
@@ -19,7 +20,14 @@ type Pending = { kind: "deactivate" | "delete"; artist: Artist } | null;
 const actionClass = "text-xs font-medium uppercase tracking-widest transition-colors disabled:opacity-40";
 
 export default function AdminArtists() {
-  const { data: artists, isLoading, error } = useGetArtistsQuery({ includeInactive: true });
+  const [page, setPage] = useState(1);
+  const { data, isLoading, error } = useGetArtistsQuery({ includeInactive: true, page, limit: 5 });
+  const artists = data?.data;
+
+  // Si una baja física vacía la última página, vuelve a la anterior.
+  useEffect(() => {
+    if (data && data.totalPages > 0 && page > data.totalPages) setPage(data.totalPages);
+  }, [data, page]);
   const [createArtist] = useCreateArtistMutation();
   const [updateArtist] = useUpdateArtistMutation();
   const [setActive, { isLoading: togglingActive }] = useSetArtistActiveMutation();
@@ -173,6 +181,8 @@ export default function AdminArtists() {
           </table>
         </div>
       )}
+
+      {data && <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />}
 
       <ConfirmModal
         open={!!pending}

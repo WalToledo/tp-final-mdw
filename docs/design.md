@@ -128,7 +128,7 @@ El contrato es idéntico para los dos; se muestra con `<recurso>`.
 - `events`: `from`, `to` (rango de fechas), `artist` (id). Orden por `date` ascendente.
 - `includeInactive=true`: **solo admin**. Sin ese parámetro, el listado devuelve únicamente `active: true`. Si lo envía alguien sin sesión → 401; con rol `user` → 403.
 
-**Respuesta de listado** (hasta que se implemente OPT-PAG la respuesta es solo `{ "data": [ ... ] }`; la paginación agrega el resto de los campos):
+**Respuesta de listado** (`artists` ya pagina; un recurso sin OPT-PAG devuelve solo `{ "data": [ ... ] }`):
 ```json
 { "data": [ ... ], "page": 1, "limit": 10, "total": 42, "totalPages": 5 }
 ```
@@ -264,7 +264,7 @@ La meta es 10: los seis opcionales se implementan y **cada integrante tiene PRs 
 ### 11.1 OPT-PAG — Paginación (individual: A en `artists`, B en `events`)
 
 - **Backend:** `GET /api/<recurso>?page=&limit=`. Por defecto `page=1`, `limit=10`; máximo `limit=50`. Se validan con Zod (enteros positivos → 400 si no).
-- **Respuesta:** `{ items, page, limit, total, totalPages }`. `total` sale de `countDocuments` con el mismo filtro; `items` de `.find(filtro).sort(...).skip((page-1)*limit).limit(limit)`.
+- **Respuesta:** `{ data, page, limit, total, totalPages }`. Se mantiene `data` para no romper a los clientes del listado sin paginar. `total` sale de `countDocuments` con el mismo filtro; `data` de `.find(filtro).sort(...).skip((page-1)*limit).limit(limit)`.
 - **Frontend:** el endpoint de RTK Query recibe `{ page, limit }` como argumento (cada página queda en su propia caché). Componente compartido `Pagination` (anterior/siguiente y número de página), usado en la vista pública y en el panel.
 - **Verificación:** `?page=2&limit=5` devuelve los registros 6 a 10; los controles navegan en los dos listados.
 

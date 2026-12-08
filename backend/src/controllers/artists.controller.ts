@@ -14,7 +14,7 @@ async function findOr404(id: string) {
 }
 
 export async function listArtists(req: Request, res: Response) {
-  const { genre, q, includeInactive } = listArtistsQuerySchema.parse(req.query);
+  const { genre, q, includeInactive, page, limit } = listArtistsQuerySchema.parse(req.query);
 
   const filter: Record<string, unknown> = {};
   if (includeInactive === "true") {
@@ -27,7 +27,15 @@ export async function listArtists(req: Request, res: Response) {
   if (genre) filter.genre = genre;
   if (q) filter.name = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
 
-  res.json({ data: await Artist.find(filter).sort({ name: 1 }) });
+  const [data, total] = await Promise.all([
+    Artist.find(filter)
+      .sort({ name: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Artist.countDocuments(filter),
+  ]);
+
+  res.json({ data, page, limit, total, totalPages: Math.ceil(total / limit) });
 }
 
 export async function getArtist(req: Request<{ id: string }>, res: Response) {

@@ -18,13 +18,14 @@ export type Artist = {
 
 export type ArtistInput = Pick<Artist, "name" | "genre" | "debutYear" | "international"> & { imageUrl?: string };
 
-type ListParams = { includeInactive?: boolean; genre?: Genre; q?: string };
+type ListParams = { includeInactive?: boolean; genre?: Genre; q?: string; page?: number; limit?: number };
+
+export type Paginated<T> = { data: T[]; page: number; limit: number; total: number; totalPages: number };
 
 const artistsApi = api.injectEndpoints({
   endpoints: (build) => ({
-    getArtists: build.query<Artist[], ListParams | void>({
+    getArtists: build.query<Paginated<Artist>, ListParams | void>({
       query: (params) => ({ url: "/artists", params: params ?? undefined }),
-      transformResponse: (res: { data: Artist[] }) => res.data,
       providesTags: ["Artist"],
     }),
     getArtist: build.query<Artist, string>({
