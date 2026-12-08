@@ -23,6 +23,13 @@ export default function AdminHome() {
           <p className="font-display text-3xl uppercase">Recitales</p>
           <p className="mt-1 text-sm text-zinc-400">Fechas, entradas y bajas de la cartelera.</p>
         </Link>
+        <Link
+          to="/admin/users"
+          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon"
+        >
+          <p className="font-display text-3xl uppercase">Usuarios</p>
+          <p className="mt-1 text-sm text-zinc-400">Cuentas registradas y sus roles.</p>
+        </Link>
       </nav>
     </section>
   );
