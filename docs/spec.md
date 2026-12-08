@@ -58,13 +58,13 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 | ID | Requisito | Criterio de aceptación | Estado |
 |---|---|---|---|
 | RQ-FE-1 | Ruta pública que muestra datos del backend. | `/` (cartelera) y `/artists` muestran datos reales de Atlas sin iniciar sesión. |  |
-| RQ-FE-2 | Inicio de sesión y registro con validaciones y errores visibles. | Campos vacíos y credenciales inválidas muestran mensajes en pantalla. |  |
+| RQ-FE-2 | Inicio de sesión y registro con validaciones y errores visibles. | Campos vacíos y credenciales inválidas muestran mensajes en pantalla. | ✅ |
 | RQ-FE-3 | Cierre de sesión con redirección al inicio. | Al cerrar sesión se navega a `/`. |  |
 | RQ-FE-4 | Ruta privada de administración con CRUD de cada modelo. | `/admin/artists` y `/admin/events` permiten listar, crear, editar y eliminar. |  |
 | RQ-FE-5 | Las operaciones del CRUD se reflejan en la vista pública. | Crear, editar o dar de baja en admin cambia lo que se ve en `/` y `/artists`. |  |
 | RQ-FE-6 | Modal de confirmación antes de toda eliminación, con cancelar y confirmar. | Toda baja (lógica o física) abre un modal; cancelar no modifica nada. |  |
 | RQ-FE-7 | Ruta privada sin sesión → redirige a login; rol `user` no accede al panel. | Abrir `/admin` sin sesión lleva a `/login`; con rol `user` se bloquea el acceso. |  |
-| RQ-FE-8 | Formularios con validación del lado del cliente. | Los formularios usan React Hook Form + Zod y muestran errores antes de enviar. |  |
+| RQ-FE-8 | Formularios con validación del lado del cliente. | Los formularios usan React Hook Form + Zod y muestran errores antes de enviar. | ✅ |
 | RQ-FE-9 | Manejo de estado global. | Redux Toolkit + RTK Query en uso. |  |
 
 ### 1.5 Despliegue (consigna 4.5)
