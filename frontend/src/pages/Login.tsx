@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
 import { api } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
@@ -18,6 +18,8 @@ const inputClass =
 
 export default function Login() {
   const navigate = useNavigate();
+  // Si llegó redirigido desde una ruta privada, vuelve ahí después de ingresar.
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const dispatch = useAppDispatch();
   const {
     register,
@@ -38,7 +40,7 @@ export default function Login() {
       return;
     }
     dispatch(api.util.invalidateTags(["Session"]));
-    navigate("/");
+    navigate(from, { replace: true });
   };
 
   return (

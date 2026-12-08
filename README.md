@@ -114,6 +114,15 @@ Los archivos `.env` **no se versionan**. Cada paquete incluye un `.env.example` 
 |---|---|---|
 | `VITE_DEV_API_TARGET` | No | URL del backend para el proxy de Vite en desarrollo (por defecto `http://localhost:3000`). |
 
+## Documentación de la API
+
+La API está documentada con **Swagger 2.0** (spec escrita a mano en `backend/src/docs/swagger.ts`):
+
+- UI: https://recitales.vercel.app/api/docs (en local, http://localhost:3000/api/docs).
+- Spec cruda: `/api/docs.json`.
+
+Para probar endpoints protegidos desde la UI, abrila desde el dominio del frontend, iniciá sesión con `POST /auth/sign-in/email` y el navegador manda la cookie en los pedidos siguientes.
+
 ## Despliegue
 
 Ambos paquetes se despliegan en Vercel como proyectos separados del mismo repositorio:

@@ -68,7 +68,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-04 | Walter | Better Auth en backend: adaptador Mongo, plugin `admin` con `defaultRole: "user"`, handler en `/api/auth/*`. [RQ-BE-6, RQ-BE-7] | ✅ |
 | PR-05 | Walter | Middlewares `requireAuth` (401) y `requireAdmin` (403) + endpoint de prueba protegido. [RQ-BE-5] | ✅ |
 | PR-06 | Francisco | Login y registro con React Hook Form + Zod, errores visibles (campos vacíos, credenciales inválidas). [RQ-FE-2, RQ-FE-8] |  |
-| PR-07 | Francisco | Logout con redirección a `/`, guards `RequireAuth` y `RequireAdmin`, ruta `/admin` protegida. [RQ-FE-3, RQ-FE-7] |  |
+| PR-07 | Francisco | Logout con redirección a `/`, guards `RequireAuth` y `RequireAdmin`, ruta `/admin` protegida. [RQ-FE-3, RQ-FE-7] | ✅ (el logout ya estaba; el guard `RequireAdmin` lo hizo Walter, fix/admin-route-guard) |
 | PR-08 | Walter | Script `npm run seed:admin` que crea o promueve el usuario admin de prueba. | ✅ |
 
 - [ ] En producción: registrarse → usuario con `role: "user"` en Atlas.
@@ -116,7 +116,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |  |
 | PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. |  |
 | PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
-| PR-21 | Walter | OPT-SWG | `swagger-ui-express` en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. |  |
+| PR-21 | Walter | OPT-SWG | Swagger UI en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. | ✅ |
 | PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |  |
 | PR-23 | Walter | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. |  |
 | PR-24 | Francisco | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. |  |
