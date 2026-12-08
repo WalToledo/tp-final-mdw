@@ -67,7 +67,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 |---|---|---|---|
 | PR-04 | Walter | Better Auth en backend: adaptador Mongo, plugin `admin` con `defaultRole: "user"`, handler en `/api/auth/*`. [RQ-BE-6, RQ-BE-7] | ✅ |
 | PR-05 | Walter | Middlewares `requireAuth` (401) y `requireAdmin` (403) + endpoint de prueba protegido. [RQ-BE-5] | ✅ |
-| PR-06 | Francisco | Login y registro con React Hook Form + Zod, errores visibles (campos vacíos, credenciales inválidas). [RQ-FE-2, RQ-FE-8] |  |
+| PR-06 | Francisco | Login y registro con React Hook Form + Zod, errores visibles (campos vacíos, credenciales inválidas). [RQ-FE-2, RQ-FE-8] | ✅ (login de Francisco; el formulario de registro lo hizo Walter, fix/register-form) |
 | PR-07 | Francisco | Logout con redirección a `/`, guards `RequireAuth` y `RequireAdmin`, ruta `/admin` protegida. [RQ-FE-3, RQ-FE-7] | ✅ (el logout ya estaba; el guard `RequireAdmin` lo hizo Walter, fix/admin-route-guard) |
 | PR-08 | Walter | Script `npm run seed:admin` que crea o promueve el usuario admin de prueba. | ✅ |
 
