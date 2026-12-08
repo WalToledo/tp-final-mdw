@@ -114,6 +114,18 @@ Los archivos `.env` **no se versionan**. Cada paquete incluye un `.env.example` 
 |---|---|---|
 | `VITE_DEV_API_TARGET` | No | URL del backend para el proxy de Vite en desarrollo (por defecto `http://localhost:3000`). |
 
+## Tests end-to-end (Playwright)
+
+`frontend/e2e/` recorre con Playwright los pasos del procedimiento de evaluación (`docs/spec.md` §5): vista pública, registro, errores de login, acceso al panel según el rol, logout y el CRUD completo de `artists` y `events` (alta, edición, baja lógica con modal, reactivación y baja física, 409).
+
+```bash
+cd frontend
+npx playwright install chromium   # la primera vez
+npm run test:e2e
+```
+
+Levanta el backend y el frontend en puertos propios (3100 y 5174) contra una **base aparte** (`recitales-e2e`) en el mismo cluster de `backend/.env`. La base se borra y se carga con el seed al empezar, y se elimina al terminar: nunca toca los datos reales. El admin y el usuario de prueba se crean con contraseñas al azar en `frontend/e2e/.auth/` (ignorado por git). Para correr dos suites a la vez, `E2E_SLOT=2` usa otros puertos y otra base.
+
 ## Documentación de la API
 
 La API está documentada con **Swagger 2.0** (spec escrita a mano en `backend/src/docs/swagger.ts`):
