@@ -3,6 +3,7 @@ import Layout from "./components/Layout";
 import AdminArtists from "./pages/admin/AdminArtists";
 import AdminEvents from "./pages/admin/AdminEvents";
 import AdminHome from "./pages/admin/AdminHome";
+import AdminUsers from "./pages/admin/AdminUsers";
 import ArtistDetail from "./pages/ArtistDetail";
 import Artists from "./pages/Artists";
 import EventDetail from "./pages/EventDetail";
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="admin" element={<AdminHome />} />
           <Route path="admin/artists" element={<AdminArtists />} />
           <Route path="admin/events" element={<AdminEvents />} />
+          <Route path="admin/users" element={<AdminUsers />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />
