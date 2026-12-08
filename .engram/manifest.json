@@ -112,6 +112,14 @@
       "sessions": 0,
       "memories": 3,
       "prompts": 1
+    },
+    {
+      "id": "00bb092a",
+      "created_by": "waltertoledo",
+      "created_at": "2026-12-08T17:45:56.460003673Z",
+      "sessions": 1,
+      "memories": 1,
+      "prompts": 0
     }
   ]
 }
