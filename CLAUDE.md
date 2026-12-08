@@ -20,7 +20,9 @@ Antes de implementar algo, ubicar su ID en `docs/spec.md` y su PR en `docs/tasks
 - Monorepo `backend/` + `frontend/`. Se descartó Next.js porque la consigna pide esa separación.
 - **Los dos en Vercel**, como dos proyectos del mismo repo. El frontend reenvía `/api/*` al backend con un rewrite en `frontend/vercel.json`, así la cookie de sesión es del mismo origen. En desarrollo, el proxy de Vite hace lo mismo. Se descartó Render porque su plan gratis se duerme.
 - Backend en Vercel: `backend/src/index.ts` exporta la app (`export default app`) y solo hace `listen` fuera de Vercel. Conexión a Mongo cacheada en `globalThis`.
-- Opcionales: paginación `?page=&limit=`, plugin `admin` de Better Auth para usuarios/sesiones, Swagger **2.0** escrito a mano en `/api/docs` (Swagger UI desde CDN), imágenes en Vercel Blob vía `POST /api/uploads`, Google como social provider de Better Auth, agente con Vercel AI SDK en `POST /api/agent` (proveedor a confirmar). Detalle en `docs/design.md` §11.
+- Opcionales: paginación `?page=&limit=`, plugin `admin` de Better Auth para usuarios/sesiones, Swagger **2.0** escrito a mano en `/api/docs` (Swagger UI desde CDN), imágenes en Vercel Blob vía `POST /api/uploads`, Google como social provider de Better Auth, agente con Vercel AI SDK en `POST /api/agent` con `@ai-sdk/google` y el modelo `gemini-flash-lite-latest` (endpoint público, rate limit de 10 pedidos/min por IP, 503 si el proveedor falla). Detalle en `docs/design.md` §11.
+- Sesión en el frontend con `GET /api/me` (`useGetMeQuery`); un único guard `RequireAdmin` para `/admin/*`.
+- Tests e2e con Playwright contra una base aparte (`recitales-e2e`; `E2E_SLOT` elige puertos y base).
 - Cada modelo tiene baja lógica (`PATCH /:id/deactivate`) y física (`DELETE /:id`, solo si ya está inactivo). Un artista con eventos no se borra físicamente (409).
 
 ## Convenciones
@@ -42,8 +44,10 @@ Antes de implementar algo, ubicar su ID en `docs/spec.md` y su PR en `docs/tasks
 # Backend
 cd backend && npm install && npm run dev        # http://localhost:3000/api/health
 npm run typecheck && npm run build
+npm run seed                                    # admin, user, artistas y recitales de ejemplo
 
 # Frontend
 cd frontend && npm install && npm run dev       # http://localhost:5173
 npm run typecheck && npm run build
+npx playwright install chromium && npm run test:e2e
 ```
