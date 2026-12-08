@@ -1,7 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useGetArtistsQuery } from "../artists/artistsApi";
+import { useUploadImageMutation } from "../../app/api";
+import { apiErrorMessage, useGetArtistsQuery } from "../artists/artistsApi";
 import type { Event, EventInput } from "./eventsApi";
 
 // Mismas reglas que backend/src/schemas/event.schema.ts. La fecha futura solo se exige en el alta.
@@ -26,6 +28,8 @@ const makeSchema = (isEdit: boolean) =>
 
 type FormValues = z.infer<ReturnType<typeof makeSchema>>;
 type FieldName = keyof FormValues;
+
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // mismo límite que POST /api/uploads
 
 // <input type="datetime-local"> trabaja en hora local sin zona: "YYYY-MM-DDTHH:mm".
 const toLocalInput = (iso: string) => {
@@ -52,6 +56,8 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
     handleSubmit,
     setError,
     watch,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(makeSchema(!!event)),
@@ -86,6 +92,23 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
       const data = (err as { data?: { error?: string; details?: { field: string; message: string }[] } }).data;
       data?.details?.forEach((d) => setError(d.field as FieldName, { message: d.message }));
       if (!data?.details?.length) setError("root", { message: data?.error ?? "No se pudo guardar el evento" });
+    }
+  };
+
+  const [uploadImage, { isLoading: uploading }] = useUploadImageMutation();
+
+  // Sube el póster a Vercel Blob y completa el campo con la URL devuelta.
+  const onFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir el mismo archivo
+    if (!file) return;
+    if (file.size > MAX_IMAGE_BYTES) return setError("posterUrl", { message: "La imagen supera los 4 MB" });
+    clearErrors("posterUrl");
+    try {
+      const { url } = await uploadImage({ file, folder: "events" }).unwrap();
+      setValue("posterUrl", url, { shouldValidate: true, shouldDirty: true });
+    } catch (err) {
+      setError("posterUrl", { message: apiErrorMessage(err) });
     }
   };
 
@@ -148,12 +171,25 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
         </label>
 
         <div className="min-w-0 space-y-1.5 sm:col-span-2">
-          <label htmlFor="posterUrl" className={labelClass}>URL del póster (opcional)</label>
-          <div className="flex items-center gap-3">
+          <label htmlFor="posterUrl" className={labelClass}>Póster (opcional): subilo o pegá una URL</label>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex">
             <input id="posterUrl" type="url" className={inputClass} {...aria("posterUrl")} {...register("posterUrl")} />
             {posterUrl && !errors.posterUrl && (
               <img src={posterUrl} alt="Vista previa" className="size-11 shrink-0 rounded-control border border-line object-cover" />
             )}
+            <label
+              className={`btn upload-btn col-span-2 w-fit shrink-0 cursor-pointer ${uploading ? "pointer-events-none opacity-50" : ""}`}
+            >
+              {uploading ? "Subiendo…" : "Subir póster"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                aria-label="Subir póster"
+                disabled={uploading}
+                onChange={onFileChange}
+              />
+            </label>
           </div>
           {fieldError("posterUrl")}
         </div>
@@ -175,7 +211,7 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
         </button>
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || uploading}
           className="btn btn-primary"
         >
           {isSubmitting ? "Guardando…" : "Guardar"}

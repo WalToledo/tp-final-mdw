@@ -93,5 +93,9 @@ test("una ruta desconocida muestra la página 404", async ({ page }) => {
 test("/api/docs.json sirve una especificación Swagger 2.0", async ({ page }) => {
   const response = await page.request.get("/api/docs.json");
   expect(response.ok()).toBe(true);
-  expect(await response.json()).toHaveProperty("swagger", "2.0");
+  const spec = await response.json();
+  expect(spec).toHaveProperty("swagger", "2.0");
+  for (const path of ["/artists", "/artists/{id}", "/events", "/events/{id}", "/events/{id}/deactivate", "/events/{id}/activate"]) {
+    expect(spec.paths).toHaveProperty([path]);
+  }
 });
