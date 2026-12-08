@@ -37,6 +37,7 @@ export const swaggerSpec = {
     { name: "health", description: "Estado de la API y de la base." },
     { name: "auth", description: "Registro, inicio y cierre de sesión (Better Auth)." },
     { name: "artists", description: "Artistas. Lectura pública; escritura solo admin." },
+    { name: "uploads", description: "Imágenes en Vercel Blob (solo admin)." },
   ],
   securityDefinitions: {
     sessionCookie: {
@@ -216,6 +217,29 @@ export const swaggerSpec = {
         security: withSession,
         parameters: [idParam],
         responses: { 200: { description: "Artista activo.", schema: ref("Artist") }, 401: errors[401], 403: errors[403], 404: errors[404] },
+      },
+    },
+    "/uploads": {
+      post: {
+        tags: ["uploads"],
+        summary: "Subir una imagen a Vercel Blob (admin)",
+        description: "JPG, PNG o WEBP de hasta 4 MB. Devuelve la URL pública; en la base solo se guarda esa URL.",
+        security: withSession,
+        consumes: ["multipart/form-data"],
+        parameters: [
+          { name: "file", in: "formData", type: "file", required: true, description: "La imagen." },
+          { name: "folder", in: "formData", type: "string", enum: ["artists", "events"], default: "artists", description: "Carpeta del store." },
+        ],
+        responses: {
+          201: {
+            description: "Imagen subida.",
+            schema: { type: "object", required: ["url"], properties: { url: { type: "string", format: "uri" } } },
+          },
+          400: { description: "Falta el archivo, el formato no es JPG/PNG/WEBP o la carpeta no es válida.", schema: ref("Error") },
+          401: errors[401],
+          403: errors[403],
+          413: { description: "La imagen supera los 4 MB.", schema: ref("Error") },
+        },
       },
     },
   },

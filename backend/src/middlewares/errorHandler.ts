@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
+import multer from "multer";
 import { ZodError } from "zod";
 import { HttpError } from "../utils/httpError.js";
 
@@ -24,6 +25,13 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   // :id con formato inválido → 400 (en vez de un 500 de Mongoose).
   if (err instanceof mongoose.Error.CastError) {
     return res.status(400).json({ error: `Identificador inválido: ${String(err.value)}` });
+  }
+
+  // Subidas (OPT-IMG): archivo de más de 4 MB → 413; otros problemas del multipart → 400.
+  if (err instanceof multer.MulterError) {
+    return err.code === "LIMIT_FILE_SIZE"
+      ? res.status(413).json({ error: "La imagen supera los 4 MB" })
+      : res.status(400).json({ error: `Subida inválida: ${err.message}` });
   }
 
   if (err instanceof HttpError) {
