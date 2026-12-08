@@ -1,7 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { ChangeEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { type Artist, type ArtistInput, GENRES } from "./artistsApi";
+import { useUploadImageMutation } from "../../app/api";
+import { type Artist, type ArtistInput, GENRES, apiErrorMessage } from "./artistsApi";
+
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // mismo límite que POST /api/uploads
 
 // Mismas reglas que backend/src/schemas/artist.schema.ts.
 const artistFormSchema = z.object({
@@ -39,6 +43,8 @@ export default function ArtistForm({ artist, onSubmit, onCancel }: Props) {
     handleSubmit,
     setError,
     watch,
+    setValue,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(artistFormSchema),
@@ -60,6 +66,23 @@ export default function ArtistForm({ artist, onSubmit, onCancel }: Props) {
       const data = (err as { data?: { error?: string; details?: { field: string; message: string }[] } }).data;
       data?.details?.forEach((d) => setError(d.field as FieldName, { message: d.message }));
       if (!data?.details?.length) setError("root", { message: data?.error ?? "No se pudo guardar el artista" });
+    }
+  };
+
+  const [uploadImage, { isLoading: uploading }] = useUploadImageMutation();
+
+  // Sube el archivo a Vercel Blob y completa el campo con la URL devuelta.
+  const onFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir el mismo archivo
+    if (!file) return;
+    if (file.size > MAX_IMAGE_BYTES) return setError("imageUrl", { message: "La imagen supera los 4 MB" });
+    clearErrors("imageUrl");
+    try {
+      const { url } = await uploadImage({ file, folder: "artists" }).unwrap();
+      setValue("imageUrl", url, { shouldValidate: true, shouldDirty: true });
+    } catch (err) {
+      setError("imageUrl", { message: apiErrorMessage(err) });
     }
   };
 
@@ -109,12 +132,25 @@ export default function ArtistForm({ artist, onSubmit, onCancel }: Props) {
         </div>
 
         <div className="space-y-1 sm:col-span-2">
-          <label htmlFor="imageUrl" className={labelClass}>URL de la imagen (opcional)</label>
+          <label htmlFor="imageUrl" className={labelClass}>Imagen (opcional): subila o pegá una URL</label>
           <div className="flex items-center gap-3">
             <input id="imageUrl" type="url" className={inputClass} {...aria("imageUrl")} {...register("imageUrl")} />
             {imageUrl && !errors.imageUrl && (
               <img src={imageUrl} alt="Vista previa" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
             )}
+            <label
+              className={`shrink-0 cursor-pointer rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold uppercase tracking-widest text-zinc-300 hover:border-neon ${uploading ? "pointer-events-none opacity-50" : ""}`}
+            >
+              {uploading ? "Subiendo…" : "Subir imagen"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                aria-label="Subir imagen"
+                disabled={uploading}
+                onChange={onFileChange}
+              />
+            </label>
           </div>
           {fieldError("imageUrl")}
         </div>
@@ -141,7 +177,7 @@ export default function ArtistForm({ artist, onSubmit, onCancel }: Props) {
         </button>
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || uploading}
           className="rounded-full bg-neon px-5 py-2 text-sm font-bold uppercase tracking-widest text-white shadow-[0_0_20px_rgb(255_46_136/0.4)] hover:brightness-110 disabled:opacity-50"
         >
           {isSubmitting ? "Guardando…" : "Guardar"}
