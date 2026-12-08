@@ -19,4 +19,9 @@ export const env = {
   betterAuthSecret: () => required("BETTER_AUTH_SECRET"),
   betterAuthUrl: () => required("BETTER_AUTH_URL"),
   frontendUrl: () => required("FRONTEND_URL"),
+  // Opcional (OPT-GOO): sin las dos variables, el login con Google queda deshabilitado.
+  google: () => {
+    const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = process.env;
+    return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+  },
 };

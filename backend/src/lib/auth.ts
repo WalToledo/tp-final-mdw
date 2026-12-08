@@ -8,6 +8,7 @@ import { env } from "../config/env.js";
 function createAuth() {
   // Reutiliza el MongoClient de la conexión cacheada de Mongoose: una sola conexión por instancia.
   const client = mongoose.connection.getClient();
+  const google = env.google();
   return betterAuth({
     // Sin transacciones: un Mongo standalone (local) no las soporta, solo los replica sets como Atlas.
     database: mongodbAdapter(client.db(), { client, transaction: false }),
@@ -15,6 +16,8 @@ function createAuth() {
     baseURL: env.betterAuthUrl(),
     trustedOrigins: [env.frontendUrl()],
     emailAndPassword: { enabled: true },
+    // Los usuarios nuevos que entran con Google reciben el rol por defecto del plugin admin (user).
+    socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
     plugins: [admin({ defaultRole: "user" })],
   });
 }
