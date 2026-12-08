@@ -1,6 +1,6 @@
 # Backlog — Recitales
 
-**Última actualización:** 7/12/2026
+**Última actualización:** 8/12/2026
 
 **Estado:** en tablas, `✅` = hecho y vacío = pendiente; en listas, `[x]` = hecho y `[ ]` = pendiente. Se actualiza al mergear cada PR o completar cada tarea manual.
 
@@ -114,7 +114,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 |---|---|---|---|---|
 | PR-17 | Walter | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ data, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. | ✅ |
 | PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |  |
-| PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. |  |
+| PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. | ✅ Búsqueda por email; un admin no puede cambiarse su propio rol; test e2e `admin-users.spec.ts`. |
 | PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
 | PR-21 | Walter | OPT-SWG | Swagger UI en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. | ✅ |
 | PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |  |

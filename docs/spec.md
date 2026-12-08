@@ -1,6 +1,6 @@
 # Especificación — Recitales (TP Final MDW 2026)
 
-**Última actualización:** 7/12/2026. **Estado:** `✅` = cumplido completo; vacío o con nota = pendiente o parcial (la nota dice qué falta). Se actualiza al mergear cada PR.
+**Última actualización:** 8/12/2026. **Estado:** `✅` = cumplido completo; vacío o con nota = pendiente o parcial (la nota dice qué falta). Se actualiza al mergear cada PR.
 
 Este documento traduce la consigna del Trabajo Práctico Final de Metodologías y Desarrollos Web (UAI, turno mañana, 2026) a requisitos verificables para este proyecto.
 
@@ -105,7 +105,7 @@ Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega
 | ID | Opcional | Alcance | PRs (Walter / Francisco) | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|
 | OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. | Walter ✅ (`artists`); falta Francisco (`events`). |
-| OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. |  |
+| OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. | Parcial: usuarios y roles (Walter, PR-19) ✅; falta la pantalla de sesiones (Francisco, PR-20). |
 | OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. | Walter ✅ (`health`, auth, `artists`); falta `events` (Francisco, PR-22). |
 | OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. |  |
 | OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. | Walter ✅ (backend); falta el botón de Francisco (PR-26). |
