@@ -38,7 +38,7 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 | RQ-DOC-2 | Integrantes y modelo a cargo de cada uno. | Tabla con nombre, apellido y modelo. | ✅ |
 | RQ-DOC-3 | Stack tecnológico y breve descripción de la arquitectura. | Sección presente y coherente con `docs/design.md`. | ✅ |
 | RQ-DOC-4 | Requisitos previos e instrucciones de instalación y ejecución local. | Siguiendo los pasos en una máquina limpia, la app corre localmente. | Falta probar en una máquina limpia, con el frontend incluido. |
-| RQ-DOC-5 | Descripción de las variables de entorno. | Cada variable de los `.env.example` está explicada. | Al README le faltan las variables `ADMIN_*` y `USER_*` de los seeds (se suman en PR-29). |
+| RQ-DOC-5 | Descripción de las variables de entorno. | Cada variable de los `.env.example` está explicada. | ✅ |
 | RQ-DOC-6 | Redacción profesional, ortografía correcta, formato consistente. | Revisión cruzada entre los dos integrantes antes de entregar. | Falta la revisión cruzada final. |
 
 ### 1.3 Backend (consigna 4.3)

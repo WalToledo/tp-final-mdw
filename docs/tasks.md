@@ -136,7 +136,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Contenido | Estado |
 |---|---|---|---|
-| PR-29 | Walter | README final: opcionales implementados por cada integrante, variables nuevas, URL de `/api/docs`, usuarios de prueba (sin contraseñas). |  |
+| PR-29 | Walter | README final: opcionales implementados por cada integrante, variables nuevas, URL de `/api/docs`, usuarios de prueba (sin contraseñas). | ✅ #29 |
 
 - [ ] Verificación final completa en producción (ver checklist abajo).
 - [ ] **Enviar el correo de entrega** (formato en `docs/spec.md` §6). **Es el último día.**
@@ -157,6 +157,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | #15 | Walter | Memoria compartida de engram en el repo (`.engram/`), con chequeo de secretos. |
 | #22 | Walter | Tests end-to-end con Playwright (`frontend/e2e/`) contra una base aparte. |
 | #24 | Walter | Corrige la búsqueda de `/admin/users` cuando las respuestas llegan desordenadas. |
+| #28 | Walter | Pulido visual del frontend: logo propio, tipografías Archivo y Alegreya Sans, portada tipo afiche, responsive y accesibilidad. |
 
 ## Reparto de puntos (verificable por autoría de PR)
 
