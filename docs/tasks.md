@@ -70,7 +70,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-08 | Walter | Script `npm run seed:admin` que crea o promueve el usuario admin de prueba. | ✅ #5 |
 
 - [x] En producción: registrarse → usuario con `role: "user"` en Atlas.
-- [ ] En producción: login, logout y acceso a `/admin` sin sesión redirige a `/login`. *(Login y logout probados; falta probar la redirección sin sesión, que el e2e cubre en local.)*
+- [x] En producción: login, logout y acceso a `/admin` sin sesión redirige a `/login`.
 - [x] En producción: usuario `user` no entra al panel.
 
 **Tarde — backend de cada modelo (en paralelo)**

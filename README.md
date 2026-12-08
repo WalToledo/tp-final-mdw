@@ -17,11 +17,11 @@ Trabajo Práctico Final de **Metodologías y Desarrollos Web** — Universidad A
 
 ## Funcionalidades
 
-- **Vista pública:** cartelera de próximos recitales, detalle de cada recital, listado paginado de artistas y detalle de cada artista con sus próximos shows.
-- **Cuentas:** registro e inicio de sesión con email y contraseña. El backend ya acepta Google como proveedor; el botón en el frontend está pendiente. Los usuarios nuevos tienen rol `user`.
-- **Panel de administración** (solo rol `admin`): alta, edición, baja lógica, reactivación y baja física de artistas y recitales; gestión de usuarios y roles.
-- **Imágenes:** el admin sube la foto de cada artista a Vercel Blob o pega una URL.
-- **Asistente:** `POST /api/agent` responde preguntas sobre la cartelera con datos reales de la base, mediante un agente LLM con herramientas.
+- **Vista pública:** cartelera paginada de próximos recitales, detalle de cada recital, listado paginado de artistas y detalle de cada artista con sus próximos shows.
+- **Cuentas:** registro e inicio de sesión con email y contraseña. También se puede ingresar con Google. Los usuarios nuevos tienen rol `user`.
+- **Panel de administración** (solo rol `admin`): alta, edición, baja lógica, reactivación y baja física de artistas y recitales; gestión de usuarios, roles y sesiones.
+- **Imágenes:** el admin sube a Vercel Blob la foto de cada artista y el póster de cada recital, o pega una URL.
+- **Asistente:** en `/asistente`, un chat responde preguntas sobre artistas y recitales con datos reales de la base, mediante un agente LLM con herramientas (`POST /api/agent`).
 
 ## Opcionales por integrante
 
@@ -29,12 +29,12 @@ La consigna acredita cada opcional por la autoría de los PRs. Cada integrante i
 
 | Opcional | Walter (`artists`) | Francisco (`events`) |
 |---|---|---|
-| Paginación | [#17](https://github.com/WalToledo/tp-final-mdw/pull/17) `GET /api/artists?page=&limit=` | Pendiente |
-| Administración de usuarios y sesiones | [#23](https://github.com/WalToledo/tp-final-mdw/pull/23), [#24](https://github.com/WalToledo/tp-final-mdw/pull/24) pantalla `/admin/users` | Pendiente |
-| Documentación Swagger 2.0 | [#19](https://github.com/WalToledo/tp-final-mdw/pull/19) spec, auth y `artists` | Pendiente (`events`) |
-| Subida de imágenes | [#25](https://github.com/WalToledo/tp-final-mdw/pull/25) `POST /api/uploads` y foto del artista | Pendiente (póster del recital) |
-| Login con Google | [#18](https://github.com/WalToledo/tp-final-mdw/pull/18) proveedor en el backend | Pendiente (botón en el frontend) |
-| Agente LLM | [#26](https://github.com/WalToledo/tp-final-mdw/pull/26) endpoint y herramientas de artistas | Pendiente (herramienta de recitales y chat) |
+| Paginación | [#17](https://github.com/WalToledo/tp-final-mdw/pull/17) `GET /api/artists?page=&limit=` | [#34](https://github.com/WalToledo/tp-final-mdw/pull/34) `GET /api/events?page=&limit=` |
+| Administración de usuarios y sesiones | [#23](https://github.com/WalToledo/tp-final-mdw/pull/23), [#24](https://github.com/WalToledo/tp-final-mdw/pull/24) pantalla `/admin/users` | [#35](https://github.com/WalToledo/tp-final-mdw/pull/35) sesiones de un usuario y revocación |
+| Documentación Swagger 2.0 | [#19](https://github.com/WalToledo/tp-final-mdw/pull/19) spec, auth y `artists` | [#33](https://github.com/WalToledo/tp-final-mdw/pull/33) endpoints de `events` |
+| Subida de imágenes | [#25](https://github.com/WalToledo/tp-final-mdw/pull/25) `POST /api/uploads` y foto del artista | [#32](https://github.com/WalToledo/tp-final-mdw/pull/32) póster del recital |
+| Login con Google | [#18](https://github.com/WalToledo/tp-final-mdw/pull/18) proveedor en el backend | [#31](https://github.com/WalToledo/tp-final-mdw/pull/31) botón en login y registro |
+| Agente LLM | [#26](https://github.com/WalToledo/tp-final-mdw/pull/26) endpoint y herramientas de artistas | [#36](https://github.com/WalToledo/tp-final-mdw/pull/36) herramienta `searchEvents` y chat `/asistente` |
 
 Otros PRs de Walter: tests end-to-end con Playwright ([#22](https://github.com/WalToledo/tp-final-mdw/pull/22)) y pulido visual del frontend ([#28](https://github.com/WalToledo/tp-final-mdw/pull/28)).
 
@@ -157,7 +157,7 @@ npm run test:e2e
 
 Levanta el backend y el frontend en puertos propios (3100 y 5174) contra una **base aparte** (`recitales-e2e`) en el mismo cluster de `backend/.env`. La base se borra y se carga con el seed al empezar, y se elimina al terminar: nunca toca los datos reales. El admin y el usuario de prueba se crean con contraseñas al azar en `frontend/e2e/.auth/` (ignorado por git). Para correr dos suites a la vez, `E2E_SLOT=2` usa otros puertos y otra base.
 
-Son 27 tests. Además del procedimiento de evaluación, cubren la gestión de usuarios y roles, la subida de imágenes y el agente. Dos detalles:
+Son 31 tests. Además del procedimiento de evaluación, cubren la gestión de usuarios, roles y sesiones, la subida de imágenes de artistas y pósters, y el agente. Dos detalles:
 
 - El test de subida escribe una imagen de 1×1 px en el store real de Vercel Blob, así que necesita `BLOB_READ_WRITE_TOKEN`.
 - El test del agente llama a Gemini de verdad; si el proveedor responde 503 (cuota o demanda alta), el test se saltea en lugar de fallar.
@@ -169,7 +169,7 @@ La API está documentada con **Swagger 2.0** (spec escrita a mano en `backend/sr
 - UI: https://recitales.vercel.app/api/docs (en local, http://localhost:3000/api/docs).
 - Spec cruda: `/api/docs.json`.
 
-Hoy documenta la autenticación, `artists`, `uploads` y `agent`. Los endpoints de `events` se suman con el PR de Swagger de Francisco.
+Documenta la autenticación, `artists`, `events`, `uploads` y `agent`.
 
 Para probar endpoints protegidos desde la UI, abrila desde el dominio del frontend, iniciá sesión con `POST /auth/sign-in/email` y el navegador manda la cookie en los pedidos siguientes.
 
