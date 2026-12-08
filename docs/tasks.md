@@ -118,7 +118,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
 | PR-21 | Walter | OPT-SWG | Swagger UI en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. | ✅ |
 | PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |  |
-| PR-23 | Walter | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. |  |
+| PR-23 | Walter | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. | ✅ Tamaño de más → 413; mutation `uploadImage` en `app/api.ts`, lista para el póster de PR-24; test e2e `uploads.spec.ts`. |
 | PR-24 | Francisco | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. |  |
 
 - [ ] Cada PR del lunes verificado en su preview de Vercel antes de mergear.

@@ -28,7 +28,16 @@ export const api = createApi({
       query: () => "/me",
       providesTags: ["Session"],
     }),
+    // OPT-IMG: sube una imagen a Vercel Blob (solo admin) y devuelve su URL pública.
+    uploadImage: build.mutation<{ url: string }, { file: File; folder: "artists" | "events" }>({
+      query: ({ file, folder }) => {
+        const body = new FormData();
+        body.append("folder", folder);
+        body.append("file", file);
+        return { url: "/uploads", method: "POST", body };
+      },
+    }),
   }),
 });
 
-export const { useGetHealthQuery, useGetMeQuery } = api;
+export const { useGetHealthQuery, useGetMeQuery, useUploadImageMutation } = api;
