@@ -7,7 +7,7 @@ export default function RequireAdmin() {
   const { data, isLoading, isError } = useGetMeQuery();
   const location = useLocation();
 
-  if (isLoading) return <p className="text-zinc-400">Verificando sesión…</p>;
+  if (isLoading) return <p role="status" className="loading-state">Verificando sesión…</p>;
 
   // Tras un 401, RTK Query conserva el último usuario en `data`: el error manda.
   const user = isError ? undefined : data?.user;
@@ -15,11 +15,11 @@ export default function RequireAdmin() {
 
   if (user.role !== "admin") {
     return (
-      <section className="space-y-6 py-10 text-center">
-        <p className="font-display text-9xl text-neon">403</p>
-        <h1 className="font-display text-4xl uppercase">Sin acceso al backstage</h1>
-        <p className="text-zinc-400">El panel de administración es solo para cuentas con rol admin.</p>
-        <Link to="/" className="inline-block text-amber hover:underline">
+      <section className="empty-state mx-auto max-w-2xl py-14 sm:py-20">
+        <p className="status-code">403</p>
+        <h1 className="section-title text-ink">Sin acceso al backstage</h1>
+        <p className="mx-auto max-w-sm text-muted">El panel de administración es solo para cuentas con rol admin.</p>
+        <Link to="/" className="btn mt-4">
           Volver a la cartelera
         </Link>
       </section>

@@ -4,31 +4,30 @@ import { Link } from "react-router";
 export default function AdminHome() {
   return (
     <section className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-sm font-bold uppercase tracking-[0.3em] text-amber">Backstage</p>
-        <h1 className="font-display text-6xl uppercase">Administración</h1>
+      <header className="page-heading">
+        <h1 className="admin-title">Administración</h1>
       </header>
-      <nav className="grid gap-4 sm:grid-cols-2">
+      <nav className="max-w-3xl divide-y divide-line border-b border-line">
         <Link
           to="/admin/artists"
-          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon"
+          className="admin-link"
         >
-          <p className="font-display text-3xl uppercase">Artistas</p>
-          <p className="mt-1 text-sm text-zinc-400">Alta, edición y bajas del line-up.</p>
+          <p className="text-xl font-bold">Artistas</p>
+          <p className="text-sm text-muted">Nombre, género y fotos.</p>
         </Link>
         <Link
           to="/admin/events"
-          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon"
+          className="admin-link"
         >
-          <p className="font-display text-3xl uppercase">Recitales</p>
-          <p className="mt-1 text-sm text-zinc-400">Fechas, entradas y bajas de la cartelera.</p>
+          <p className="text-xl font-bold">Recitales</p>
+          <p className="text-sm text-muted">Fechas, precios y disponibilidad.</p>
         </Link>
         <Link
           to="/admin/users"
-          className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon"
+          className="admin-link"
         >
-          <p className="font-display text-3xl uppercase">Usuarios</p>
-          <p className="mt-1 text-sm text-zinc-400">Cuentas registradas y sus roles.</p>
+          <p className="text-xl font-bold">Usuarios</p>
+          <p className="text-sm text-muted">Búsqueda por email y cambio de rol.</p>
         </Link>
       </nav>
     </section>

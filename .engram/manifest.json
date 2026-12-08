@@ -56,6 +56,22 @@
       "sessions": 1,
       "memories": 1,
       "prompts": 0
+    },
+    {
+      "id": "0a7304de",
+      "created_by": "waltertoledo",
+      "created_at": "2026-12-08T05:18:06.599103317Z",
+      "sessions": 1,
+      "memories": 1,
+      "prompts": 0
+    },
+    {
+      "id": "a90f642b",
+      "created_by": "waltertoledo",
+      "created_at": "2026-12-08T05:28:31.619879974Z",
+      "sessions": 1,
+      "memories": 1,
+      "prompts": 0
     }
   ]
 }

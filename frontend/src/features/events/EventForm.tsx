@@ -33,9 +33,8 @@ const toLocalInput = (iso: string) => {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
-const inputClass =
-  "w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-zinc-100 outline-none transition focus:border-neon focus:ring-2 focus:ring-neon/30";
-const labelClass = "block text-xs font-medium uppercase tracking-widest text-zinc-400";
+const inputClass = "input";
+const labelClass = "form-label";
 
 type Props = {
   event?: Event;
@@ -92,7 +91,7 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
 
   const posterUrl = watch("posterUrl");
   const fieldError = (name: FieldName) =>
-    errors[name] && <p id={`${name}-error`} className="text-sm text-red-400">{errors[name].message}</p>;
+    errors[name] && <p id={`${name}-error`} className="field-error">{errors[name].message}</p>;
   const aria = (name: FieldName) => ({
     "aria-invalid": !!errors[name],
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
@@ -102,18 +101,18 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
     <form
       onSubmit={handleSubmit(submit)}
       noValidate
-      className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6"
+      className="form-panel"
     >
-      <h2 className="font-display text-3xl uppercase">{event ? `Editar: ${event.name}` : "Nuevo recital"}</h2>
+      <h2 className="section-title">{event ? `Editar: ${event.name}` : "Nuevo recital"}</h2>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1 sm:col-span-2">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1.5 sm:col-span-2">
           <label htmlFor="name" className={labelClass}>Nombre</label>
           <input id="name" className={inputClass} {...aria("name")} {...register("name")} />
           {fieldError("name")}
         </div>
 
-        <div className="space-y-1">
+        <div className="loading-field min-w-0 space-y-1.5">
           <label htmlFor="artist" className={labelClass}>Artista</label>
           <select id="artist" className={inputClass} disabled={loadingArtists} {...aria("artist")} {...register("artist")}>
             <option value="" className="bg-stage">{loadingArtists ? "Cargando…" : "Elegí un artista"}</option>
@@ -124,13 +123,13 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
           {fieldError("artist")}
         </div>
 
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <label htmlFor="date" className={labelClass}>Fecha y hora</label>
-          <input id="date" type="datetime-local" className={`${inputClass} [color-scheme:dark]`} {...aria("date")} {...register("date")} />
+          <input id="date" type="datetime-local" className={inputClass} {...aria("date")} {...register("date")} />
           {fieldError("date")}
         </div>
 
-        <div className="space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <label htmlFor="ticketPrice" className={labelClass}>Precio de la entrada ($)</label>
           <input
             id="ticketPrice"
@@ -143,17 +142,17 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
           {fieldError("ticketPrice")}
         </div>
 
-        <label className="flex items-center gap-2 self-end pb-3 text-sm text-zinc-300">
-          <input type="checkbox" className="h-4 w-4 accent-neon" {...register("soldOut")} />
+        <label className="form-check self-end">
+          <input type="checkbox" className="size-4 shrink-0 accent-neon" {...register("soldOut")} />
           Entradas agotadas
         </label>
 
-        <div className="space-y-1 sm:col-span-2">
+        <div className="min-w-0 space-y-1.5 sm:col-span-2">
           <label htmlFor="posterUrl" className={labelClass}>URL del póster (opcional)</label>
           <div className="flex items-center gap-3">
             <input id="posterUrl" type="url" className={inputClass} {...aria("posterUrl")} {...register("posterUrl")} />
             {posterUrl && !errors.posterUrl && (
-              <img src={posterUrl} alt="Vista previa" className="h-11 w-11 shrink-0 rounded-lg object-cover" />
+              <img src={posterUrl} alt="Vista previa" className="size-11 shrink-0 rounded-control border border-line object-cover" />
             )}
           </div>
           {fieldError("posterUrl")}
@@ -161,23 +160,23 @@ export default function EventForm({ event, onSubmit, onCancel }: Props) {
       </div>
 
       {errors.root && (
-        <p role="alert" className="rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="notice-error">
           {errors.root.message}
         </p>
       )}
 
-      <div className="flex justify-end gap-3">
+      <div className="form-actions">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-white/20 px-4 py-2 text-sm uppercase tracking-widest text-zinc-300 hover:border-white"
+          className="btn"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-neon px-5 py-2 text-sm font-bold uppercase tracking-widest text-white shadow-[0_0_20px_rgb(255_46_136/0.4)] hover:brightness-110 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {isSubmitting ? "Guardando…" : "Guardar"}
         </button>

@@ -17,7 +17,7 @@ import {
 type Editing = { mode: "create" } | { mode: "edit"; artist: Artist } | null;
 type Pending = { kind: "deactivate" | "delete"; artist: Artist } | null;
 
-const actionClass = "text-xs font-medium uppercase tracking-widest transition-colors disabled:opacity-40";
+const actionClass = "table-action";
 
 export default function AdminArtists() {
   const [page, setPage] = useState(1);
@@ -57,18 +57,18 @@ export default function AdminArtists() {
 
   return (
     <section className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="admin-heading">
         <div className="space-y-2">
-          <Link to="/admin" className="text-sm font-bold uppercase tracking-[0.3em] text-amber hover:underline">
+          <Link to="/admin" className="back-link">
             ← Backstage
           </Link>
-          <h1 className="font-display text-6xl uppercase">Artistas</h1>
+          <h1 className="admin-title">Artistas</h1>
         </div>
         {!editing && (
           <button
             type="button"
             onClick={() => setEditing({ mode: "create" })}
-            className="rounded-full bg-neon px-5 py-2 text-sm font-bold uppercase tracking-widest text-white shadow-[0_0_20px_rgb(255_46_136/0.4)] hover:brightness-110"
+            className="btn btn-primary"
           >
             + Nuevo artista
           </button>
@@ -90,59 +90,59 @@ export default function AdminArtists() {
       )}
 
       {actionError && (
-        <p role="alert" className="rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="notice-error">
           {actionError}
         </p>
       )}
 
-      {isLoading && <p className="text-zinc-400">Cargando artistas…</p>}
-      {error && <p role="alert" className="text-red-400">{apiErrorMessage(error)}</p>}
-      {artists?.length === 0 && <p className="text-zinc-400">Todavía no hay artistas cargados.</p>}
+      {isLoading && <p className="loading-state">Cargando artistas…</p>}
+      {error && <p role="alert" className="notice-error">{apiErrorMessage(error)}</p>}
+      {artists?.length === 0 && <p className="empty-state">Todavía no hay artistas cargados.</p>}
 
       {!!artists?.length && (
-        <div className="overflow-x-auto rounded-2xl border border-white/10">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-white/5 text-xs uppercase tracking-widest text-zinc-400">
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead className="bg-raised">
               <tr>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Género</th>
-                <th className="px-4 py-3">Debut</th>
-                <th className="px-4 py-3">Internacional</th>
-                <th className="px-4 py-3">Estado</th>
-                <th className="px-4 py-3 text-right">Acciones</th>
+                <th>Nombre</th>
+                <th>Género</th>
+                <th>Debut</th>
+                <th>Internacional</th>
+                <th>Estado</th>
+                <th className="text-right">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="align-middle">
               {artists.map((artist) => (
-                <tr key={artist._id} className={artist.active ? "" : "text-zinc-500"}>
-                  <td className="px-4 py-3 font-medium">
-                    <div className="flex items-center gap-3">
+                <tr key={artist._id} className={artist.active ? "" : "text-muted"}>
+                  <td className="font-medium">
+                    <div className="flex items-center gap-3 [overflow-wrap:anywhere]">
                       {artist.imageUrl ? (
-                        <img src={artist.imageUrl} alt="" className="h-9 w-9 rounded-full object-cover" />
+                        <img src={artist.imageUrl} alt="" className="size-9 shrink-0 rounded-full object-cover" />
                       ) : (
-                        <span className="h-9 w-9 rounded-full bg-white/10" />
+                        <span className="avatar-fallback size-9 shrink-0 rounded-full" />
                       )}
                       {artist.name}
                     </div>
                   </td>
-                  <td className="px-4 py-3 capitalize">{artist.genre}</td>
-                  <td className="px-4 py-3">{artist.debutYear}</td>
-                  <td className="px-4 py-3">{artist.international ? "Sí" : "No"}</td>
-                  <td className="px-4 py-3">
+                  <td className="capitalize">{artist.genre}</td>
+                  <td>{artist.debutYear}</td>
+                  <td>{artist.international ? "Sí" : "No"}</td>
+                  <td>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs uppercase tracking-widest ${
-                        artist.active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-zinc-400"
+                      className={`badge ${
+                        artist.active ? "badge-live" : "badge-idle"
                       }`}
                     >
                       {artist.active ? "Activo" : "Inactivo"}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-4">
+                  <td>
+                    <div className="flex justify-end gap-1">
                       <button
                         type="button"
                         onClick={() => setEditing({ mode: "edit", artist })}
-                        className={`${actionClass} text-zinc-300 hover:text-white`}
+                        className={`${actionClass} text-ink`}
                       >
                         Editar
                       </button>
@@ -150,7 +150,7 @@ export default function AdminArtists() {
                         <button
                           type="button"
                           onClick={() => setPending({ kind: "deactivate", artist })}
-                          className={`${actionClass} text-amber hover:brightness-125`}
+                          className={`${actionClass} text-amber`}
                         >
                           Dar de baja
                         </button>
@@ -160,14 +160,14 @@ export default function AdminArtists() {
                             type="button"
                             disabled={togglingActive}
                             onClick={() => run(() => setActive({ id: artist._id, active: true }).unwrap())}
-                            className={`${actionClass} text-emerald-300 hover:brightness-125`}
+                            className={`${actionClass} text-positive`}
                           >
                             Reactivar
                           </button>
                           <button
                             type="button"
                             onClick={() => setPending({ kind: "delete", artist })}
-                            className={`${actionClass} text-red-400 hover:text-red-300`}
+                            className={`${actionClass} text-danger`}
                           >
                             Eliminar
                           </button>
