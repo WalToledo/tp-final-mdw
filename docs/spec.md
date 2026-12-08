@@ -59,11 +59,11 @@ Cada requisito tiene un identificador para referenciarlo desde `docs/tasks.md` y
 |---|---|---|---|
 | RQ-FE-1 | Ruta pública que muestra datos del backend. | `/` (cartelera) y `/artists` muestran datos reales de Atlas sin iniciar sesión. |  |
 | RQ-FE-2 | Inicio de sesión y registro con validaciones y errores visibles. | Campos vacíos y credenciales inválidas muestran mensajes en pantalla. | ✅ |
-| RQ-FE-3 | Cierre de sesión con redirección al inicio. | Al cerrar sesión se navega a `/`. |  |
+| RQ-FE-3 | Cierre de sesión con redirección al inicio. | Al cerrar sesión se navega a `/`. | ✅ |
 | RQ-FE-4 | Ruta privada de administración con CRUD de cada modelo. | `/admin/artists` y `/admin/events` permiten listar, crear, editar y eliminar. |  |
 | RQ-FE-5 | Las operaciones del CRUD se reflejan en la vista pública. | Crear, editar o dar de baja en admin cambia lo que se ve en `/` y `/artists`. |  |
 | RQ-FE-6 | Modal de confirmación antes de toda eliminación, con cancelar y confirmar. | Toda baja (lógica o física) abre un modal; cancelar no modifica nada. |  |
-| RQ-FE-7 | Ruta privada sin sesión → redirige a login; rol `user` no accede al panel. | Abrir `/admin` sin sesión lleva a `/login`; con rol `user` se bloquea el acceso. |  |
+| RQ-FE-7 | Ruta privada sin sesión → redirige a login; rol `user` no accede al panel. | Abrir `/admin` sin sesión lleva a `/login`; con rol `user` se bloquea el acceso. | ✅ |
 | RQ-FE-8 | Formularios con validación del lado del cliente. | Los formularios usan React Hook Form + Zod y muestran errores antes de enviar. | ✅ |
 | RQ-FE-9 | Manejo de estado global. | Redux Toolkit + RTK Query en uso. |  |
 
@@ -106,7 +106,7 @@ Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega
 |---|---|---|---|---|---|
 | OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. | Walter ✅ (`artists`); falta Francisco (`events`). |
 | OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. |  |
-| OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. |  |
+| OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. | Walter ✅ (`health`, auth, `artists`); falta `events` (Francisco, PR-22). |
 | OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. |  |
 | OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. | Walter ✅ (backend); falta el botón de Francisco (PR-26). |
 | OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. |  |
