@@ -74,58 +74,58 @@ export default function AdminUsers() {
 
   return (
     <section className="space-y-8">
-      <header className="space-y-2">
-        <Link to="/admin" className="text-sm font-bold uppercase tracking-[0.3em] text-amber hover:underline">
+      <header className="page-heading">
+        <Link to="/admin" className="back-link">
           ← Backstage
         </Link>
-        <h1 className="font-display text-6xl uppercase">Usuarios</h1>
+        <h1 className="admin-title">Usuarios</h1>
       </header>
 
-      <form onSubmit={onSearch} role="search" className="flex gap-3">
+      <form onSubmit={onSearch} role="search" className="flex max-w-md gap-2 sm:gap-3">
         <input
           name="q"
           type="search"
           aria-label="Buscar por email"
           placeholder="Buscar por email"
-          className="w-full max-w-sm rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm outline-none focus:border-neon"
+          className="input"
         />
         <button
           type="submit"
-          className="rounded-full border border-white/15 px-5 py-2 text-xs font-bold uppercase tracking-widest hover:border-neon"
+          className="btn"
         >
           Buscar
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-md border border-red-900 bg-red-950 px-3 py-2 text-sm text-red-300">
+        <p role="alert" className="notice-error">
           {error}
         </p>
       )}
-      {loading && <p className="text-zinc-400">Cargando usuarios…</p>}
-      {!loading && users.length === 0 && <p className="text-zinc-400">No hay usuarios que coincidan.</p>}
+      {loading && <p role="status" className="loading-state">Cargando usuarios…</p>}
+      {!loading && users.length === 0 && <p className="empty-state">No hay usuarios que coincidan.</p>}
 
       {users.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-white/10">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-white/5 text-xs uppercase tracking-widest text-zinc-400">
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead className="bg-raised">
               <tr>
-                <th className="px-4 py-3">Nombre</th>
-                <th className="px-4 py-3">Email</th>
-                <th className="px-4 py-3">Alta</th>
-                <th className="px-4 py-3">Rol</th>
+                <th>Nombre</th>
+                <th>Email</th>
+                <th>Alta</th>
+                <th>Rol</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="align-middle">
               {users.map((user) => {
                 const role: Role = user.role === "admin" ? "admin" : "user";
                 const isMe = user.id === me?.user.id;
                 return (
                   <tr key={user.id}>
-                    <td className="px-4 py-3 font-medium">{user.name}</td>
-                    <td className="px-4 py-3">{user.email}</td>
-                    <td className="px-4 py-3">{new Date(user.createdAt).toLocaleDateString("es-AR")}</td>
-                    <td className="px-4 py-3">
+                    <td className="font-medium">{user.name}</td>
+                    <td className="max-w-80 [overflow-wrap:anywhere]">{user.email}</td>
+                    <td className="whitespace-nowrap">{new Date(user.createdAt).toLocaleDateString("es-AR")}</td>
+                    <td>
                       <select
                         aria-label={`Rol de ${user.email}`}
                         value={role}
@@ -133,7 +133,7 @@ export default function AdminUsers() {
                         disabled={isMe}
                         title={isMe ? "No podés cambiar tu propio rol" : undefined}
                         onChange={(e) => setPending({ user, role: e.target.value as Role })}
-                        className="rounded-md border border-white/15 bg-stage px-2 py-1 disabled:opacity-50"
+                        className="input min-w-24"
                       >
                         <option value="user">user</option>
                         <option value="admin">admin</option>

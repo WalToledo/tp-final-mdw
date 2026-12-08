@@ -24,15 +24,15 @@ export default function ConfirmModal({ open, title, message, confirmLabel = "Con
     <dialog
       ref={ref}
       onCancel={onCancel}
-      className="m-auto max-w-md rounded-2xl border border-white/10 bg-stage p-6 text-zinc-100 backdrop:bg-black/70"
+      className="confirm-dialog"
     >
-      <h2 className="font-display text-3xl uppercase">{title}</h2>
-      <p className="mt-3 text-zinc-300">{message}</p>
-      <div className="mt-6 flex justify-end gap-3">
+      <h2 className="section-title">{title}</h2>
+      <p className="mt-3 text-muted">{message}</p>
+      <div className="form-actions mt-6">
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full border border-white/20 px-4 py-2 text-sm uppercase tracking-widest text-zinc-300 hover:border-white"
+          className="btn"
         >
           Cancelar
         </button>
@@ -40,7 +40,7 @@ export default function ConfirmModal({ open, title, message, confirmLabel = "Con
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="rounded-full bg-neon px-4 py-2 text-sm font-bold uppercase tracking-widest text-white hover:brightness-110 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {busy ? "Procesando…" : confirmLabel}
         </button>

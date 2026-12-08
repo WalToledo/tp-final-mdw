@@ -1,18 +1,487 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Recitales Display Fallback";
+  src: local("Impact"), local("Arial Narrow Bold"), local("Liberation Sans Narrow Bold"), local("Nimbus Sans Narrow Bold");
+  font-weight: 400;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anton", "Impact", sans-serif;
+  --font-display: "Anton", "Recitales Display Fallback", "Arial Narrow", sans-serif;
   --color-stage: #0b0710;
   --color-neon: #ff2e88;
   --color-amber: #ffb627;
+  --color-surface: #16101c;
+  --color-raised: #211729;
+  --color-field: #100b15;
+  --color-line: #3d3046;
+  --color-control: #796783;
+  --color-ink: #f9f3fa;
+  --color-muted: #bfb1c7;
+  --color-pink: #ff86ba;
+  --color-positive: #a1e2bd;
+  --color-danger: #ff9eae;
+  --color-danger-surface: #351828;
+  --color-scrim: #07030bd9;
+  --radius-control: 0.25rem;
+  --radius-panel: 0.5rem;
+  --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.35);
+  --ease-quick-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-body {
-  background-color: var(--color-stage);
-  /* Luces de escenario: dos focos difusos arriba. */
-  background-image:
-    radial-gradient(ellipse 60% 40% at 15% -10%, rgb(255 46 136 / 0.22), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 85% -5%, rgb(255 182 39 / 0.16), transparent 70%);
-  background-attachment: fixed;
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    color: var(--color-ink);
+    background-color: var(--color-stage);
+  }
+
+  :where(a, button, [role="button"]) {
+    touch-action: manipulation;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+
+  :where(button, select, input[type="checkbox"]):enabled {
+    cursor: pointer;
+  }
+
+  ::selection {
+    color: var(--color-stage);
+    background: var(--color-pink);
+  }
+}
+
+@layer components {
+  .site-width {
+    width: min(100%, 80rem);
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 3rem);
+  }
+
+  .site-header {
+    @apply z-10 border-b border-line bg-stage;
+  }
+
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-top: 6rem;
+    }
+
+    .site-header {
+      @apply sticky top-0;
+    }
+  }
+
+  .site-nav {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-2 py-3 sm:gap-x-4 sm:py-4;
+  }
+
+  .wordmark {
+    @apply mr-auto inline-flex min-h-11 items-center font-display text-[1.65rem] uppercase leading-none tracking-tight sm:text-3xl;
+  }
+
+  .nav-link {
+    @apply relative inline-flex min-h-11 items-center rounded-control px-1.5 text-[0.8125rem] font-bold text-muted sm:px-3 sm:text-sm;
+  }
+
+  .nav-link[aria-current="page"] {
+    @apply text-ink;
+  }
+
+  .nav-link[aria-current="page"]::after {
+    content: "";
+    @apply absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-neon;
+  }
+
+  .site-main:has(> .auth-card) {
+    display: grid;
+    align-items: center;
+  }
+
+  .site-footer {
+    @apply border-t border-line bg-stage py-6 text-center text-xs font-medium tracking-wide text-muted;
+  }
+
+  .page-title,
+  .detail-title,
+  .section-title {
+    @apply font-display font-normal uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .page-title {
+    font-size: clamp(2.5rem, 6.6vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-title {
+    font-size: clamp(2.5rem, 5.8vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .page-heading,
+  .admin-heading {
+    @apply border-b border-line pb-5 sm:pb-7;
+  }
+
+  .page-heading {
+    @apply space-y-3;
+  }
+
+  .admin-heading {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+
+  .admin-title {
+    @apply text-3xl leading-tight font-bold tracking-tight sm:text-4xl;
+  }
+
+  .home-hero {
+    @apply flex items-end;
+    min-height: clamp(13rem, 30vw, 24rem);
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    background:
+      linear-gradient(90deg, rgb(12 5 14 / 86%), rgb(12 5 14 / 68%) 48%, transparent 78%),
+      var(--color-surface) url("./assets/escenario.webp") center 54% / cover no-repeat;
+  }
+
+  .hero-title {
+    @apply font-display font-normal uppercase;
+    font-size: clamp(2.375rem, 7vw, 6.25rem);
+    line-height: 0.99;
+    letter-spacing: -0.025em;
+  }
+
+  .event-row {
+    @apply grid items-start gap-x-4 gap-y-1 py-4 sm:items-center sm:gap-x-6;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    grid-template-areas: "poster date" "poster billing" "poster price";
+  }
+
+  .event-date {
+    grid-area: date;
+    @apply flex items-baseline gap-x-2 text-sm font-medium text-muted tabular-nums sm:flex-col sm:gap-y-0.5;
+  }
+
+  .event-day {
+    @apply font-display text-2xl leading-none text-ink sm:text-5xl;
+  }
+
+  .event-poster {
+    grid-area: poster;
+    @apply aspect-[3/4] overflow-hidden;
+  }
+
+  .event-poster .media-fallback {
+    @apply text-3xl;
+  }
+
+  .event-billing {
+    grid-area: billing;
+    overflow-wrap: anywhere;
+  }
+
+  .event-title {
+    @apply text-lg leading-tight font-bold sm:text-2xl;
+  }
+
+  .event-price {
+    grid-area: price;
+    @apply flex flex-wrap items-baseline gap-x-3 text-sm font-bold tabular-nums;
+  }
+
+  @media (min-width: 48rem) {
+    .event-row {
+      grid-template-columns: 9rem 3.5rem minmax(0, 1fr) auto;
+      grid-template-areas: "date poster billing price";
+    }
+
+    .event-price {
+      @apply flex-col items-end gap-y-1;
+    }
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-control bg-surface px-3.5 py-2 text-center text-sm font-bold leading-snug text-ink;
+  }
+
+  .btn-primary {
+    @apply border-neon bg-neon text-stage;
+  }
+
+  .btn-compact {
+    @apply px-2.5 text-[0.8125rem] sm:px-3.5 sm:text-sm;
+  }
+
+  .btn:disabled,
+  .input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .text-link,
+  .back-link {
+    @apply text-amber underline decoration-1 underline-offset-4;
+  }
+
+  .back-link {
+    @apply inline-flex min-h-11 items-center text-sm font-bold decoration-transparent;
+  }
+
+  .card {
+    @apply border-y border-line;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled),
+    .nav-link:hover {
+      @apply border-amber bg-raised text-ink;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      @apply border-pink bg-pink text-stage;
+    }
+
+    .text-link:hover,
+    .back-link:hover {
+      @apply decoration-current;
+    }
+
+    .catalog-card:hover .card-title,
+    .event-row:hover .event-title,
+    .admin-link:hover > :first-child,
+    .card-link:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.17em;
+    }
+
+    .show-link:hover,
+    .table-action:hover:not(:disabled) {
+      @apply bg-raised;
+    }
+  }
+
+  .btn:active:not(:disabled),
+  .table-action:active:not(:disabled),
+  .nav-link:active {
+    @apply bg-raised text-ink;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn, .table-action {
+      transition: transform 130ms var(--ease-quick-out);
+    }
+
+    :is(.btn, .table-action):active:not(:disabled):not(:focus-visible) {
+      transform: scale(0.97);
+    }
+  }
+
+  .catalog-grid {
+    @apply grid gap-x-10 md:grid-cols-2;
+  }
+
+  .catalog-card {
+    @apply grid h-full min-w-0 grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 border-b border-line py-4 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-5;
+  }
+
+  .card-media {
+    @apply aspect-square overflow-hidden bg-raised;
+  }
+
+  .card-media .media-fallback {
+    @apply text-4xl;
+  }
+
+  .media-fallback,
+  .avatar-fallback {
+    @apply bg-raised;
+  }
+
+  /* Sin foto: un foco de escenario sobre la inicial, en vez de un hueco gris. */
+  .media-fallback {
+    @apply grid h-full place-items-center font-display text-7xl uppercase text-ink/85;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% -5%, rgb(255 46 136 / 0.45), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, rgb(255 182 39 / 0.14), transparent 70%),
+      var(--color-raised);
+  }
+
+  .card-body {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .card-title {
+    @apply font-display text-[1.65rem] leading-[1.1] font-normal uppercase sm:text-[1.8rem];
+    overflow-wrap: anywhere;
+  }
+
+  .card-meta {
+    @apply flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  .badge {
+    @apply inline-flex items-center text-xs leading-snug font-bold;
+  }
+
+  .badge-live {
+    @apply text-positive;
+  }
+
+  .badge-idle {
+    @apply text-muted;
+  }
+
+  .badge-sold {
+    @apply text-danger;
+  }
+
+  .detail-grid {
+    @apply grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10;
+  }
+
+  .detail-media {
+    @apply overflow-hidden bg-raised;
+  }
+
+  .detail-fact {
+    @apply min-w-0 border-t border-line py-3;
+  }
+
+  .fact-term {
+    @apply text-xs font-bold tracking-wide text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  .fact-value {
+    @apply mt-1 text-base font-bold sm:text-lg;
+    overflow-wrap: anywhere;
+  }
+
+  .show-link {
+    @apply flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-control px-4 py-3;
+    overflow-wrap: anywhere;
+  }
+
+  .form-panel {
+    @apply max-w-3xl space-y-5 border-b border-line bg-surface p-4 sm:p-6;
+  }
+
+  .auth-card {
+    @apply mx-auto w-full max-w-sm space-y-6 py-6;
+  }
+
+  .form-label {
+    @apply block text-sm font-bold text-ink;
+  }
+
+  .input {
+    @apply h-11 w-full min-w-0 rounded-control border border-control bg-field px-3 text-base text-ink;
+  }
+
+  select.input {
+    text-overflow: ellipsis;
+  }
+
+  .input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+
+  .form-check {
+    @apply flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-ink;
+  }
+
+  .form-actions {
+    @apply flex flex-wrap justify-end gap-2 border-t border-line pt-4 sm:gap-3;
+  }
+
+  .upload-btn:has(:focus-visible) {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 3px;
+  }
+
+  .field-error {
+    @apply text-sm text-danger;
+  }
+
+  .notice-error {
+    @apply rounded-control border border-danger/45 bg-danger-surface px-4 py-3 text-sm text-danger;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-state {
+    @apply space-y-2 px-5 py-10 text-center text-muted sm:py-14;
+    overflow-wrap: anywhere;
+  }
+
+  .loading-state {
+    @apply py-3 text-sm text-muted;
+  }
+
+  .pagination {
+    @apply flex flex-wrap items-center justify-center gap-x-2 gap-y-2 border-t border-line pt-5 sm:gap-x-4;
+  }
+
+  .admin-link {
+    @apply grid items-baseline gap-x-6 gap-y-1 py-4 sm:grid-cols-[10rem_1fr];
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto border-y border-line;
+  }
+
+  .admin-table {
+    @apply w-full min-w-[34rem] text-left text-sm tabular-nums;
+  }
+
+  .admin-table th {
+    @apply bg-raised px-3 py-2.5 text-sm font-medium text-muted;
+  }
+
+  .admin-table td {
+    @apply border-t border-line px-3 py-2;
+  }
+
+  .admin-table td:first-child {
+    min-width: 10rem;
+  }
+
+  .table-action {
+    @apply inline-flex min-h-9 items-center rounded-control px-2 text-xs font-bold whitespace-nowrap;
+  }
+
+  .table-action:disabled {
+    @apply opacity-50;
+  }
+
+  .confirm-dialog {
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-panel border border-control bg-surface p-5 text-ink shadow-panel sm:p-7;
+    overflow-wrap: anywhere;
+  }
+
+  .confirm-dialog::backdrop {
+    background: var(--color-scrim);
+  }
 }

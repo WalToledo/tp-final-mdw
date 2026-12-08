@@ -1,69 +1,64 @@
 import { Link } from "react-router";
 import { useGetHealthQuery } from "../app/api";
 import { apiErrorMessage } from "../features/artists/artistsApi";
-import { formatDate, formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
+import { formatPrice, today, useGetEventsQuery } from "../features/events/eventsApi";
 
 // Vista pública: cartelera de próximos eventos (modelo events, Francisco).
+// La fecha va partida como en una agenda de recitales: el día grande y debajo mes y hora.
+const dayFormat = new Intl.DateTimeFormat("es-AR", { day: "numeric" });
+const monthFormat = new Intl.DateTimeFormat("es-AR", { month: "short", year: "numeric" });
+const timeFormat = new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false });
+
 export default function Home() {
   const { data, isLoading, isError } = useGetHealthQuery();
   const { data: events, isLoading: loadingEvents, error } = useGetEventsQuery({ from: today() });
 
   return (
-    <section className="space-y-12">
-      <header className="space-y-4">
-        <p className="text-sm font-bold uppercase tracking-[0.3em] text-amber">En vivo · Próximas fechas</p>
-        <h1 className="font-display text-6xl uppercase leading-[0.9] sm:text-8xl">
-          La <span className="text-neon">cartelera</span>
-          <br />
-          de la ciudad
-        </h1>
-        <p className="max-w-xl text-lg text-zinc-400">
-          Recitales, festivales y shows. Elegí fecha, mirá quién toca y no te pierdas ninguno.
-        </p>
+    <section className="space-y-8 lg:space-y-10">
+      <header className="home-hero">
+        <h1 className="hero-title">La cartelera<br /> de la ciudad</h1>
       </header>
 
-      {loadingEvents && <p className="text-zinc-400">Cargando cartelera…</p>}
-      {error && <p role="alert" className="text-red-400">{apiErrorMessage(error)}</p>}
+      <h2 className="section-title mb-4">Próximas fechas</h2>
+      {loadingEvents && (
+        <p role="status" className="loading-state">Cargando cartelera…</p>
+      )}
+      {error && <p role="alert" className="notice-error">{apiErrorMessage(error)}</p>}
       {events?.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-white/15 p-10 text-center">
-          <p className="font-display text-3xl uppercase text-zinc-300">Sin fechas</p>
-          <p className="mt-2 text-zinc-500">Todavía no hay recitales anunciados.</p>
+        <div className="empty-state">
+          <p className="section-title text-ink">Sin fechas</p>
+          <p className="text-muted">Todavía no hay recitales anunciados.</p>
         </div>
       )}
 
       {!!events?.length && (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y divide-line border-y border-line">
           {events.map((event) => (
-            <li
-              key={event._id}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition hover:border-neon"
-            >
-              <Link to={`/events/${event._id}`} className="block">
-                <div className="relative aspect-[4/3] overflow-hidden bg-white/5">
+            <li key={event._id}>
+              <Link to={`/events/${event._id}`} className="event-row">
+                <time dateTime={event.date} className="event-date">
+                  <span className="event-day">{dayFormat.format(new Date(event.date))}</span>
+                  <span>{monthFormat.format(new Date(event.date))}</span>
+                  <span>{timeFormat.format(new Date(event.date))} h</span>
+                </time>
+                <div className="event-poster">
                   {event.posterUrl || event.artist.imageUrl ? (
                     <img
                       src={event.posterUrl || event.artist.imageUrl}
                       alt={event.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                      className="size-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center font-display text-7xl uppercase text-white/10">
-                      {event.artist.name.charAt(0)}
-                    </div>
-                  )}
-                  {event.soldOut && (
-                    <span className="absolute right-3 top-3 rounded-full bg-neon px-3 py-1 text-xs font-bold uppercase tracking-widest">
-                      Agotado
-                    </span>
+                    <div className="media-fallback">{event.artist.name.charAt(0)}</div>
                   )}
                 </div>
-                <div className="space-y-2 p-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-amber">{formatDate(event.date)}</p>
-                  <h2 className="font-display text-3xl uppercase leading-none">{event.name}</h2>
-                  <p className="flex justify-between text-sm text-zinc-400">
-                    <span>{event.artist.name}</span>
-                    <span>{formatPrice(event.ticketPrice)}</span>
-                  </p>
+                <div className="event-billing">
+                  <h2 className="event-title">{event.name}</h2>
+                  <p className="mt-1 text-sm text-muted">{event.artist.name}</p>
+                </div>
+                <div className="event-price">
+                  <span>{formatPrice(event.ticketPrice)}</span>
+                  {event.soldOut && <span className="badge badge-sold">Agotado</span>}
                 </div>
               </Link>
             </li>
@@ -72,7 +67,7 @@ export default function Home() {
       )}
 
       {/* Indicador temporal para verificar el deploy (frontend → /api → backend → Atlas). */}
-      <p className="text-xs text-zinc-600">
+      <p className="border-t border-line pt-4 text-xs text-muted">
         Estado de la API:{" "}
         {isLoading ? "consultando…" : isError ? "sin conexión" : `${data?.status} (base: ${data?.db})`}
       </p>
