@@ -5,6 +5,7 @@ import { z } from "zod";
 import { api } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
 import { authClient } from "../features/auth/authClient";
+import GoogleButton from "../features/auth/GoogleButton";
 
 // Mismas reglas que Better Auth (contraseña de 8 a 128 caracteres), para avisar antes de enviar.
 const registerSchema = z.object({
@@ -109,6 +110,8 @@ export default function Register() {
           {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}
         </button>
       </form>
+
+      <GoogleButton />
 
       <p className="border-t border-line pt-5 text-sm text-muted">
         ¿Ya tenés cuenta?{" "}
