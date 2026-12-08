@@ -2,6 +2,7 @@ import { Router } from "express";
 import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import { requireAuth } from "../middlewares/auth.js";
+import { agentRouter } from "./agent.routes.js";
 import { artistsRouter } from "./artists.routes.js";
 import { eventsRouter } from "./events.routes.js";
 import { uploadsRouter } from "./uploads.routes.js";
@@ -12,6 +13,7 @@ export const apiRouter = Router();
 apiRouter.use("/artists", artistsRouter);
 apiRouter.use("/events", eventsRouter);
 apiRouter.use("/uploads", uploadsRouter);
+apiRouter.use("/agent", agentRouter);
 
 // Usuario de la sesión actual: 200 con el usuario si está autenticado, 401 si no.
 apiRouter.get("/me", requireAuth, (req, res) => {

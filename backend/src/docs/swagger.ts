@@ -38,6 +38,7 @@ export const swaggerSpec = {
     { name: "auth", description: "Registro, inicio y cierre de sesión (Better Auth)." },
     { name: "artists", description: "Artistas. Lectura pública; escritura solo admin." },
     { name: "uploads", description: "Imágenes en Vercel Blob (solo admin)." },
+    { name: "agent", description: "Asistente LLM de la cartelera (público, con rate limit)." },
   ],
   securityDefinitions: {
     sessionCookie: {
@@ -217,6 +218,51 @@ export const swaggerSpec = {
         security: withSession,
         parameters: [idParam],
         responses: { 200: { description: "Artista activo.", schema: ref("Artist") }, 401: errors[401], 403: errors[403], 404: errors[404] },
+      },
+    },
+    "/agent": {
+      post: {
+        tags: ["agent"],
+        summary: "Preguntarle al asistente de la cartelera",
+        description:
+          "Agente con Vercel AI SDK y Gemini. Consulta artistas activos con herramientas (`searchArtists`, `getArtistDetail`) y no inventa datos. Máximo 10 pedidos por minuto por IP.",
+        parameters: [
+          {
+            name: "body",
+            in: "body",
+            required: true,
+            schema: {
+              type: "object",
+              required: ["messages"],
+              properties: {
+                messages: {
+                  type: "array",
+                  minItems: 1,
+                  maxItems: 20,
+                  description: "Historial de la conversación; el último es la pregunta.",
+                  items: {
+                    type: "object",
+                    required: ["role", "content"],
+                    properties: {
+                      role: { type: "string", enum: ["user", "assistant"] },
+                      content: { type: "string", maxLength: 2000 },
+                    },
+                  },
+                },
+              },
+              example: { messages: [{ role: "user", content: "¿Qué artistas de rock nacionales hay?" }] },
+            },
+          },
+        ],
+        responses: {
+          200: {
+            description: "Respuesta del asistente.",
+            schema: { type: "object", required: ["reply"], properties: { reply: { type: "string" } } },
+          },
+          400: errors[400],
+          429: { description: "Más de 10 pedidos por minuto desde la misma IP. Ver el header `Retry-After`.", schema: ref("Error") },
+          503: { description: "El proveedor del LLM no responde o falta la API key.", schema: ref("Error") },
+        },
       },
     },
     "/uploads": {

@@ -20,6 +20,8 @@ export const env = {
   betterAuthUrl: () => required("BETTER_AUTH_URL"),
   frontendUrl: () => required("FRONTEND_URL"),
   blobToken: () => required("BLOB_READ_WRITE_TOKEN"),
+  // Opcional (OPT-LLM): sin la key, POST /api/agent responde 503.
+  googleAiKey: () => process.env.GOOGLE_GENERATIVE_AI_API_KEY || undefined,
   // Opcional (OPT-GOO): sin las dos variables, el login con Google queda deshabilitado.
   google: () => {
     const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = process.env;

@@ -313,13 +313,13 @@ Se apoya en el plugin `admin` de Better Auth, que ya se configura en PR-04 para 
 
 ### 11.6 OPT-LLM — Agente LLM integrado (grupal)
 
-- **Librerías:** Vercel AI SDK (`ai`) + proveedor `@ai-sdk/google` (Gemini, tiene cuota gratuita). **Decisión a confirmar:** proveedor y modelo; cambiarlo solo implica otro paquete `@ai-sdk/*` y otra variable de entorno.
+- **Librerías:** Vercel AI SDK (`ai`) + proveedor `@ai-sdk/google`, modelo `gemini-flash-lite-latest` (cuota gratuita de Google AI Studio, responde en 1-2 s). Se descartó `gemini-flash-latest` porque en las pruebas devolvía 503 por alta demanda. Cambiar de proveedor solo implica otro paquete `@ai-sdk/*` y otra variable de entorno.
 - **Endpoint (Walter):** `POST /api/agent` con cuerpo `{ messages: [{ role, content }] }` (validado con Zod, máximo ~20 mensajes y 2000 caracteres cada uno). Usa `generateText({ model, system, messages, tools, stopWhen: isStepCount(5) })` y responde `{ reply }`.
   - **Herramientas** (con `tool({ description, inputSchema: z.object(...), execute })`), que consultan Mongo con los mismos filtros que la vista pública (solo registros activos):
     - Walter: `searchArtists({ name?, genre?, international? })` y `getArtistDetail({ id })`.
     - Francisco: `searchEvents({ artistName?, genre?, from?, to?, maxPrice? })`.
   - **Prompt de sistema:** responder en español, solo sobre la cartelera, usando las herramientas y sin inventar datos.
-  - **Acceso:** público (como la cartelera) con rate limit simple en memoria por IP (por ejemplo 10 pedidos por minuto → 429); alternativa a definir: exigir sesión (`requireAuth`).
+  - **Acceso:** público (como la cartelera) con rate limit simple en memoria por IP: 10 pedidos por minuto → 429 con `Retry-After`. En Vercel se activa `trust proxy` para leer la IP real; cada instancia lleva su propio contador.
   - **Errores:** si el proveedor falla o no hay API key, 503 con mensaje claro.
 - **Frontend (Francisco):** página `/asistente` con historial de mensajes, input, estado "pensando…" y manejo de errores; mutación `useAskAgentMutation` de RTK Query.
 - **Duración:** el límite de tiempo por request de Vercel alcanza para un `generateText` de pocos pasos; no se usa streaming para mantenerlo simple.

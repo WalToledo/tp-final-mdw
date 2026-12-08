@@ -109,7 +109,7 @@ Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega
 | OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. | Walter ✅ (`health`, auth, `artists`); falta `events` (Francisco, PR-22). |
 | OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. | Parcial: `POST /api/uploads` e imagen de `artists` (Walter, PR-23) ✅; falta el póster de `events` (Francisco, PR-24). |
 | OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. | Walter ✅ (backend); falta el botón de Francisco (PR-26). |
-| OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. |  |
+| OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. | Parcial: `POST /api/agent` con `searchArtists` y `getArtistDetail` (Walter, PR-27) ✅; falta `searchEvents` y el chat `/asistente` (Francisco, PR-28). |
 
 **Regla:** ningún opcional se mergea antes de que todos los obligatorios funcionen en producción. Si el plazo obliga a recortar, el orden es OPT-LLM y después OPT-GOO (`docs/tasks.md`, "Riesgos y plan de recorte"); nunca se recorta un obligatorio.
 
