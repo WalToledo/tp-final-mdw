@@ -1,4 +1,4 @@
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Link } from "react-router";
 import { useGetMeQuery } from "../../app/api";
 import ConfirmModal from "../../components/ConfirmModal";
@@ -24,27 +24,35 @@ export default function AdminUsers() {
   const [pending, setPending] = useState<Pending>(null);
   const [saving, setSaving] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const { data, error } = await authClient.admin.listUsers({
-      query: {
-        limit: LIMIT,
-        offset: (page - 1) * LIMIT,
-        sortBy: "createdAt",
-        sortDirection: "desc",
-        ...(search && { searchValue: search, searchField: "email", searchOperator: "contains" }),
-      },
-    });
-    setLoading(false);
-    if (error) return setError(error.message ?? "No se pudieron cargar los usuarios");
-    setError(null);
-    setUsers(data.users);
-    setTotal(data.total);
-  }, [page, search]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    // Si cambia la búsqueda o la página antes de que vuelva la respuesta anterior, se descarta:
+    // si no, una respuesta vieja (por ejemplo, la lista sin filtro) pisa a la nueva.
+    let stale = false;
+    setLoading(true);
+    authClient.admin
+      .listUsers({
+        query: {
+          limit: LIMIT,
+          offset: (page - 1) * LIMIT,
+          sortBy: "createdAt",
+          sortDirection: "desc",
+          ...(search && { searchValue: search, searchField: "email", searchOperator: "contains" }),
+        },
+      })
+      .then(({ data, error }) => {
+        if (stale) return;
+        setLoading(false);
+        if (error) return setError(error.message ?? "No se pudieron cargar los usuarios");
+        setError(null);
+        setUsers(data.users);
+        setTotal(data.total);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [page, search, reloadKey]);
 
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,7 +67,7 @@ export default function AdminUsers() {
     setSaving(false);
     setPending(null);
     if (error) return setError(error.message ?? "No se pudo cambiar el rol");
-    await load();
+    setReloadKey((k) => k + 1);
   };
 
   const totalPages = Math.ceil(total / LIMIT);
