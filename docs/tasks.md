@@ -111,13 +111,13 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR | Responsable | Opcional | Contenido | Estado |
 |---|---|---|---|---|
 | PR-17 | Walter | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ data, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. | ✅ #17 |
-| PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |  |
+| PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. | ✅ #34. 10 por página en la cartelera y el admin; `page`/`limit` en un schema compartido con `artists`. |
 | PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. | ✅ #23 + #24 (fix de la búsqueda con respuestas desordenadas). Búsqueda por email; un admin no puede cambiarse su propio rol; test e2e `admin-users.spec.ts`. |
-| PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
+| PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. | ✅ #35. Link "Ver" desde `/admin/users`; test e2e en `admin-users.spec.ts`. |
 | PR-21 | Walter | OPT-SWG | Swagger UI en `/api/docs` + `/api/docs.json`; spec **Swagger 2.0** escrita a mano con `health`, autenticación y `artists`. | ✅ #19 |
-| PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). |  |
+| PR-22 | Francisco | OPT-SWG | Documentar todos los endpoints de `events` en la spec 2.0 (parámetros, cuerpos, respuestas 201/400/401/403/404/409). | ✅ #33. El e2e verifica que `/api/docs.json` incluya las rutas de `events`. |
 | PR-23 | Walter | OPT-IMG | `POST /api/uploads` (admin): `multer` en memoria → `put` de `@vercel/blob`, valida tipo (jpg, png, webp) y tamaño (≤ 4 MB); subida de imagen en el formulario de `artists`. | ✅ #25. Tamaño de más → 413; mutation `uploadImage` en `app/api.ts`, lista para el póster de PR-24; test e2e `uploads.spec.ts`. |
-| PR-24 | Francisco | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. |  |
+| PR-24 | Francisco | OPT-IMG | Póster en el formulario de `events` usando `/api/uploads` y mostrarlo en la cartelera y el detalle. | ✅ #32. Botón "Subir póster" con `uploadImage` (carpeta `events`); test e2e en `uploads.spec.ts`. |
 
 - [ ] Cada PR del lunes verificado en su preview de Vercel antes de mergear.
 
@@ -128,9 +128,9 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 | PR | Responsable | Opcional | Contenido | Estado |
 |---|---|---|---|---|
 | PR-25 | Walter | OPT-GOO | Provider `google` en Better Auth, variables de entorno y prueba del callback en producción. | ✅ #18 (cliente OAuth publicado y variables en Vercel) |
-| PR-26 | Francisco | OPT-GOO | Botón "Ingresar con Google" en login y registro, `errorCallbackURL` y mensaje de error visible si el flujo falla. |  |
+| PR-26 | Francisco | OPT-GOO | Botón "Ingresar con Google" en login y registro, `errorCallbackURL` y mensaje de error visible si el flujo falla. | ✅ #31. `GoogleButton` con `callbackURL` y `errorCallbackURL` (`/login?error=`); test e2e en `auth.spec.ts`. |
 | PR-27 | Walter | OPT-LLM | `POST /api/agent` con Vercel AI SDK: herramientas `searchArtists` y `getArtistDetail`, rate limit básico y manejo de errores del proveedor. | ✅ #26. Gemini `gemini-flash-lite-latest`; 10 pedidos/min por IP → 429; proveedor caído o sin key → 503; test e2e `agent.spec.ts`. |
-| PR-28 | Francisco | OPT-LLM | Herramienta `searchEvents` (por artista, género o rango de fechas) en el backend + interfaz de chat en el frontend (`/asistente`). |  |
+| PR-28 | Francisco | OPT-LLM | Herramienta `searchEvents` (por artista, género o rango de fechas) en el backend + interfaz de chat en el frontend (`/asistente`). | ✅ #36. `searchEvents` por artista, género y rango de fechas; la fecha de hoy va en el prompt; test e2e en `agent.spec.ts`. |
 
 **Tarde**
 

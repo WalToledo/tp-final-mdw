@@ -104,12 +104,12 @@ Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega
 
 | ID | Opcional | Alcance | PRs (Walter / Francisco) | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|
-| OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. | Walter ✅ (`artists`); falta Francisco (`events`). |
-| OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. | Parcial: usuarios y roles (Walter, PR-19) ✅; falta la pantalla de sesiones (Francisco, PR-20). |
-| OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. | Walter ✅ (`health`, auth, `artists`); falta `events` (Francisco, PR-22). |
-| OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. | Parcial: `POST /api/uploads` e imagen de `artists` (Walter, PR-23) ✅; falta el póster de `events` (Francisco, PR-24). |
-| OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. | Walter ✅ (backend); falta el botón de Francisco (PR-26). |
-| OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. | Parcial: `POST /api/agent` con `searchArtists` y `getArtistDetail` (Walter, PR-27) ✅; falta `searchEvents` y el chat `/asistente` (Francisco, PR-28). |
+| OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. | ✅ Walter #17 (`artists`); Francisco #34 (`events`). |
+| OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. | ✅ Walter #23 + #24 (usuarios y roles); Francisco #35 (sesiones: listar y revocar). |
+| OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. | ✅ Walter #19 (`health`, auth, `artists`); Francisco #33 (`events`). |
+| OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. | ✅ Walter #25 (`POST /api/uploads`, imagen de `artists`); Francisco #32 (póster de `events`). Falta verificar la subida en producción. |
+| OPT-GOO | Inicio de sesión con Google | Grupal | PR-25 / PR-26 | Funciona en producción con la URL de callback del deploy. | ✅ Walter #18 (backend); Francisco #31 (botón en login y registro). Falta probar el ingreso con una cuenta nueva en producción. |
+| OPT-LLM | Agente LLM integrado | Grupal | PR-27 / PR-28 | Chat en el frontend con un agente que consulta datos de la app mediante herramientas. | ✅ Walter #26 (`POST /api/agent`, herramientas de `artists`); Francisco #36 (`searchEvents` y chat `/asistente`). Falta probar las respuestas en producción. |
 
 **Regla:** ningún opcional se mergea antes de que todos los obligatorios funcionen en producción. Si el plazo obliga a recortar, el orden es OPT-LLM y después OPT-GOO (`docs/tasks.md`, "Riesgos y plan de recorte"); nunca se recorta un obligatorio.
 
