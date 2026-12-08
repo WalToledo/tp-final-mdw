@@ -114,6 +114,7 @@ export default function AdminUsers() {
                 <th>Email</th>
                 <th>Alta</th>
                 <th>Rol</th>
+                <th className="text-right">Sesiones</th>
               </tr>
             </thead>
             <tbody className="align-middle">
@@ -138,6 +139,15 @@ export default function AdminUsers() {
                         <option value="user">user</option>
                         <option value="admin">admin</option>
                       </select>
+                    </td>
+                    <td className="text-right">
+                      <Link
+                        to={`/admin/users/${user.id}/sessions`}
+                        aria-label={`Sesiones de ${user.email}`}
+                        className="table-action text-ink"
+                      >
+                        Ver
+                      </Link>
                     </td>
                   </tr>
                 );
