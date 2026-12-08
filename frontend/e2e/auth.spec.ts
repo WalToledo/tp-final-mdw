@@ -91,3 +91,17 @@ test("cerrar sesión vuelve a la cartelera y elimina la sesión (RQ-FE-3)", asyn
   const me = await page.request.get("/api/me");
   expect(me.status()).toBe(401);
 });
+
+test("login y registro ofrecen ingresar con Google y el error del flujo se muestra (OPT-GOO)", async ({ page }) => {
+  await page.goto("/register");
+  await expect(page.getByRole("button", { name: "Ingresar con Google" })).toBeVisible();
+
+  // Better Auth vuelve a errorCallbackURL con ?error=<código> si Google rechaza el ingreso.
+  await page.goto("/login?error=access_denied");
+  await expect(page.getByRole("alert")).toContainText("No se pudo ingresar con Google");
+
+  // El botón arranca el flujo OAuth y redirige a Google (interceptado: no se sale a internet).
+  await page.route("https://accounts.google.com/**", (route) => route.fulfill({ body: "google" }));
+  await page.getByRole("button", { name: "Ingresar con Google" }).click();
+  await expect(page).toHaveURL(/^https:\/\/accounts\.google\.com\/.*redirect_uri=.*%2Fapi%2Fauth%2Fcallback%2Fgoogle/);
+});

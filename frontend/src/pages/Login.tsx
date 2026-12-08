@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { z } from "zod";
 import { api } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
 import { authClient } from "../features/auth/authClient";
+import GoogleButton from "../features/auth/GoogleButton";
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, "Ingresá tu email").pipe(z.email("Email inválido")),
@@ -20,6 +21,8 @@ export default function Login() {
   // Si llegó redirigido desde una ruta privada, vuelve ahí después de ingresar.
   const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const dispatch = useAppDispatch();
+  // Better Auth vuelve a /login?error=<código> cuando falla el ingreso con Google.
+  const googleError = useSearchParams()[0].get("error");
   const {
     register,
     handleSubmit,
@@ -45,6 +48,12 @@ export default function Login() {
   return (
     <section className="auth-card">
       <h1 className="page-title text-[clamp(2.5rem,8vw,3.625rem)]">Ingresar</h1>
+
+      {googleError && (
+        <p role="alert" className="notice-error">
+          No se pudo ingresar con Google ({googleError}). Probá de nuevo o usá tu email.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <div className="space-y-1.5">
@@ -91,6 +100,8 @@ export default function Login() {
           {isSubmitting ? "Ingresando…" : "Ingresar"}
         </button>
       </form>
+
+      <GoogleButton callbackPath={from} />
 
       <p className="border-t border-line pt-5 text-sm text-muted">
         ¿No tenés cuenta?{" "}
