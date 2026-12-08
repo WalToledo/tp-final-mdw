@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { Link } from "react-router";
+import Pagination from "../components/Pagination";
 import { apiErrorMessage, useGetArtistsQuery } from "../features/artists/artistsApi";
 
 // Vista pública: listado de artistas activos (modelo artists, Walter).
 export default function Artists() {
-  const { data: artists, isLoading, error } = useGetArtistsQuery();
+  const [page, setPage] = useState(1);
+  const { data, isLoading, error } = useGetArtistsQuery({ page, limit: 6 });
+  const artists = data?.data;
 
   return (
     <section className="space-y-10">
@@ -55,6 +59,8 @@ export default function Artists() {
           ))}
         </ul>
       )}
+
+      {data && <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />}
     </section>
   );
 }

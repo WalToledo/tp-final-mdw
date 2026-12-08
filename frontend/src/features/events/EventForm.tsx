@@ -45,7 +45,9 @@ type Props = {
 
 export default function EventForm({ event, onSubmit, onCancel }: Props) {
   // Solo artistas activos: el backend rechaza eventos con artista inactivo.
-  const { data: artists = [], isLoading: loadingArtists } = useGetArtistsQuery();
+  // shortcut: el selector trae hasta 50 artistas (el máximo de la API); con más, pasar a un buscador.
+  const { data: artistsPage, isLoading: loadingArtists } = useGetArtistsQuery({ limit: 50 });
+  const artists = artistsPage?.data ?? [];
   const {
     register,
     handleSubmit,
