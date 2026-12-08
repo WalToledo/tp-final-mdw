@@ -14,13 +14,13 @@ export default function Pagination({ page, totalPages, onChange }: Props) {
   return (
     <nav aria-label="Paginación" className="pagination">
       <button type="button" className={buttonClass} disabled={page <= 1} onClick={() => onChange(page - 1)}>
-        ← Anterior
+        Anterior
       </button>
       <span className="text-center text-sm whitespace-nowrap text-muted" aria-current="page">
         Página <span className="font-bold text-ink">{page}</span> de {totalPages}
       </span>
       <button type="button" className={buttonClass} disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
-        Siguiente →
+        Siguiente
       </button>
     </nav>
   );

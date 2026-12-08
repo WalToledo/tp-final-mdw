@@ -16,10 +16,17 @@ export default function Home() {
   return (
     <section className="space-y-8 lg:space-y-10">
       <header className="home-hero">
-        <h1 className="hero-title">La cartelera<br /> de la ciudad</h1>
+        <h1 className="hero-title">
+          <span>La cartelera</span>{" "}
+          <span>de la ciudad</span>
+        </h1>
+        {/* El hero tapa la agenda en pantallas chicas: este enlace avisa que abajo están las fechas. */}
+        <a href="#proximas-fechas" className="btn hero-cta">
+          Ver próximas fechas
+        </a>
       </header>
 
-      <h2 className="section-title mb-4">Próximas fechas</h2>
+      <h2 id="proximas-fechas" className="section-title mb-4 scroll-mt-24">Próximas fechas</h2>
       {loadingEvents && (
         <p role="status" className="loading-state">Cargando cartelera…</p>
       )}

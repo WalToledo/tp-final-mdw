@@ -16,7 +16,7 @@ export default function RequireAdmin() {
   if (user.role !== "admin") {
     return (
       <section className="empty-state mx-auto max-w-2xl py-14 sm:py-20">
-        <p className="font-display text-7xl leading-none text-pink sm:text-9xl">403</p>
+        <p className="status-code">403</p>
         <h1 className="section-title text-ink">Sin acceso al backstage</h1>
         <p className="mx-auto max-w-sm text-muted">El panel de administración es solo para cuentas con rol admin.</p>
         <Link to="/" className="btn mt-4">

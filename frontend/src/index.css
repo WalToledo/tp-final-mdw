@@ -3,13 +3,13 @@
 @font-face {
   font-family: "Recitales Display Fallback";
   src: local("Impact"), local("Arial Narrow Bold"), local("Liberation Sans Narrow Bold"), local("Nimbus Sans Narrow Bold");
-  font-weight: 400;
+  font-weight: 650 900;
   font-display: swap;
 }
 
 @theme {
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anton", "Recitales Display Fallback", "Arial Narrow", sans-serif;
+  --font-sans: "Alegreya Sans", "Trebuchet MS", sans-serif;
+  --font-display: "Archivo", "Recitales Display Fallback", "Arial Narrow", sans-serif;
   --color-stage: #0b0710;
   --color-neon: #ff2e88;
   --color-amber: #ffb627;
@@ -34,6 +34,8 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Alegreya Sans tiene ojo chico: a 16px se lee más chica que una grotesca. */
+    font-size: 112.5%;
   }
 
   body {
@@ -86,11 +88,32 @@
   }
 
   .wordmark {
-    @apply mr-auto inline-flex min-h-11 items-center font-display text-[1.65rem] uppercase leading-none tracking-tight sm:text-3xl;
+    @apply mr-auto inline-flex min-h-11 items-center text-ink;
   }
 
   .nav-link {
     @apply relative inline-flex min-h-11 items-center rounded-control px-1.5 text-[0.8125rem] font-bold text-muted sm:px-3 sm:text-sm;
+  }
+
+  @media (max-width: 24rem) {
+    .site-nav {
+      display: grid;
+      grid-template-columns: repeat(3, max-content) 1fr;
+      row-gap: 0;
+    }
+
+    .site-nav .wordmark {
+      grid-area: 1 / 1 / 2 / 4;
+    }
+
+    .site-nav .btn {
+      grid-area: 1 / 4;
+      justify-self: end;
+    }
+
+    .site-nav .nav-link {
+      grid-row: 2;
+    }
   }
 
   .nav-link[aria-current="page"] {
@@ -114,24 +137,30 @@
   .page-title,
   .detail-title,
   .section-title {
-    @apply font-display font-normal uppercase;
+    @apply font-display;
+    font-weight: 740;
+    font-stretch: 86%;
     overflow-wrap: anywhere;
   }
 
   .page-title {
     font-size: clamp(2.5rem, 6.6vw, 5.25rem);
+    font-weight: 800;
+    font-stretch: 76%;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.035em;
   }
 
   .detail-title {
     font-size: clamp(2.5rem, 5.8vw, 5rem);
+    font-stretch: 78%;
     line-height: 1.02;
     letter-spacing: -0.015em;
   }
 
   .section-title {
     font-size: clamp(1.6rem, 3vw, 2rem);
+    letter-spacing: -0.025em;
     line-height: 1.1;
   }
 
@@ -153,19 +182,45 @@
   }
 
   .home-hero {
-    @apply flex items-end;
-    min-height: clamp(13rem, 30vw, 24rem);
-    padding: clamp(1.25rem, 4vw, 3.5rem);
-    background:
-      linear-gradient(90deg, rgb(12 5 14 / 86%), rgb(12 5 14 / 68%) 48%, transparent 78%),
-      var(--color-surface) url("./assets/escenario.webp") center 54% / cover no-repeat;
+    @apply flex flex-col items-start justify-end gap-4 overflow-hidden;
+    container-type: inline-size;
+    min-height: clamp(16rem, 32vw, 26rem);
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: var(--color-surface) url("./assets/escenario.webp") 68% 49% / cover no-repeat;
+  }
+
+  .home-hero .hero-cta {
+    @apply border-ink/30 bg-stage/85 text-ink backdrop-blur-sm hover:border-pink;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   .hero-title {
-    @apply font-display font-normal uppercase;
-    font-size: clamp(2.375rem, 7vw, 6.25rem);
-    line-height: 0.99;
-    letter-spacing: -0.025em;
+    @apply font-display uppercase;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.14em 0.16em 0.12em;
+    background: var(--color-pink);
+    color: var(--color-stage);
+    font-size: clamp(2.5rem, 14cqi, 7.25rem);
+    font-weight: 900;
+    font-stretch: 70%;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+    transform: rotate(-2deg);
+    transform-origin: bottom left;
+  }
+
+  .hero-title span {
+    display: block;
+  }
+
+  .hero-title span + span {
+    font-stretch: 78%;
   }
 
   .event-row {
@@ -180,7 +235,7 @@
   }
 
   .event-day {
-    @apply font-display text-2xl leading-none text-ink sm:text-5xl;
+    @apply font-display font-bold text-2xl leading-none text-ink sm:text-5xl;
   }
 
   .event-poster {
@@ -317,7 +372,7 @@
 
   /* Sin foto: un foco de escenario sobre la inicial, en vez de un hueco gris. */
   .media-fallback {
-    @apply grid h-full place-items-center font-display text-7xl uppercase text-ink/85;
+    @apply grid h-full place-items-center font-display font-bold text-7xl uppercase text-ink/85;
     background:
       radial-gradient(ellipse 70% 55% at 50% -5%, rgb(255 46 136 / 0.45), transparent 70%),
       radial-gradient(ellipse 60% 40% at 50% 110%, rgb(255 182 39 / 0.14), transparent 70%),
@@ -329,7 +384,9 @@
   }
 
   .card-title {
-    @apply font-display text-[1.65rem] leading-[1.1] font-normal uppercase sm:text-[1.8rem];
+    @apply font-display text-[1.65rem] leading-[1.1] font-bold sm:text-[1.8rem];
+    font-stretch: 86%;
+    letter-spacing: -0.025em;
     overflow-wrap: anywhere;
   }
 
@@ -434,6 +491,13 @@
   .empty-state {
     @apply space-y-2 px-5 py-10 text-center text-muted sm:py-14;
     overflow-wrap: anywhere;
+  }
+
+  .status-code {
+    @apply font-display text-7xl leading-none text-pink sm:text-9xl;
+    font-weight: 850;
+    font-stretch: 74%;
+    letter-spacing: -0.045em;
   }
 
   .loading-state {

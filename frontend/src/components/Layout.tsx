@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router";
 import { api, useGetMeQuery } from "../app/api";
 import { useAppDispatch } from "../app/hooks";
 import { authClient } from "../features/auth/authClient";
+import Logo from "./Logo";
 
 export default function Layout() {
   const { data, isLoading, isError } = useGetMeQuery();
@@ -20,8 +21,8 @@ export default function Layout() {
     <div className="flex min-h-dvh flex-col">
       <header className="site-header">
         <nav className="site-width site-nav">
-          <NavLink to="/" className="wordmark">
-            Recitales
+          <NavLink to="/" className="wordmark" aria-label="Recitales">
+            <Logo />
           </NavLink>
           <NavLink to="/" end className="nav-link">
             Cartelera
