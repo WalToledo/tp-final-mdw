@@ -286,11 +286,11 @@ Se apoya en el plugin `admin` de Better Auth, que ya se configura en PR-04 para 
 
 ### 11.3 OPT-SWG — API documentada con Swagger 2.0 (grupal)
 
-- **Librería:** `swagger-ui-express` (+ `@types/swagger-ui-express`).
+- **UI:** página HTML mínima que carga `swagger-ui-dist@5` desde unpkg y apunta a `/api/docs.json`. Se descartó `swagger-ui-express` porque sus archivos estáticos salen de `node_modules` y en Vercel no siempre entran en el bundle de la función; así no suma dependencias.
 - **Spec escrita a mano** en `backend/src/docs/swagger.ts` como objeto tipado con `"swagger": "2.0"`, `basePath: "/api"`, `definitions` para `Artist`, `Event`, `Paginated*` y `Error`. **No** se usa un generador que produzca OpenAPI 3: la consigna pide 2.0.
   - Walter: `info`, `definitions` comunes, `health`, autenticación (`/auth/sign-up/email`, `/auth/sign-in/email`, `/auth/sign-out`, `/auth/get-session`) y `artists`.
   - Francisco: todos los endpoints de `events`.
-- **Rutas:** `GET /api/docs.json` devuelve la spec cruda; `app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(spec))` sirve la UI.
+- **Rutas:** `GET /api/docs.json` devuelve la spec cruda; `GET /api/docs` sirve la UI (`backend/src/routes/docs.routes.ts`). Las dos rutas se montan antes del middleware de conexión a la base.
 - **Riesgo en Vercel:** si los archivos estáticos de Swagger UI no se sirven bien desde la función, se pasa a cargar CSS/JS desde un CDN con las opciones `customCssUrl` / `customJs` de `setup`, o a una página HTML mínima que use `swagger-ui-dist` desde CDN apuntando a `/api/docs.json`.
 - **Seguridad:** los endpoints protegidos declaran `securityDefinitions` con la cookie de sesión y sus respuestas 401/403.
 - **Verificación:** `https://<frontend>/api/docs` carga; cada endpoint del contrato (§5) figura con sus códigos de respuesta.

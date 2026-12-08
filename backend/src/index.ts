@@ -5,6 +5,7 @@ import { ensureDbConnection } from "./middlewares/connectDb.js";
 import { getAuth } from "./lib/auth.js";
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 import { apiRouter } from "./routes/index.js";
+import { docsRouter } from "./routes/docs.routes.js";
 
 const app = express();
 
@@ -12,6 +13,9 @@ const app = express();
 app.all("/api/auth/*splat", async (req, res) => toNodeHandler(await getAuth())(req, res));
 
 app.use(express.json());
+
+// La documentación (Swagger) no usa la base: va antes de exigir la conexión.
+app.use("/api", docsRouter);
 
 // /api/health maneja su propia conexión para poder informar errores de base de datos.
 // El resto de las rutas exige conexión establecida.
