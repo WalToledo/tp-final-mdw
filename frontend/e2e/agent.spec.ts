@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// OPT-LLM: el endpoint del agente. La interfaz de chat es de Francisco (PR-28).
+// OPT-LLM: el endpoint del agente (Walter) y el chat /asistente con searchEvents (Francisco).
 
 test("POST /api/agent valida el historial de mensajes", async ({ request }) => {
   const res = await request.post("/api/agent", { data: { messages: [] } });
@@ -20,4 +20,21 @@ test("el agente responde con artistas reales de la base", async ({ request }) =>
   const { reply } = await res.json();
   // El seed tiene a Charly García como artista de rock nacional.
   expect(reply).toContain("Charly García");
+});
+
+test("el chat /asistente responde con recitales reales de la base (searchEvents)", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Asistente" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Asistente" })).toBeVisible();
+
+  await page.getByLabel("Tu pregunta").fill("¿Cuándo toca Charly García y cuánto sale la entrada?");
+  const response = page.waitForResponse((r) => r.url().endsWith("/api/agent"), { timeout: 60_000 });
+  await page.getByRole("button", { name: "Enviar" }).click();
+  const status = (await response).status();
+  test.skip(status === 503, "El proveedor del LLM no está disponible");
+
+  const conversation = page.getByRole("list", { name: "Conversación" });
+  await expect(conversation.getByRole("listitem")).toHaveCount(2);
+  // El seed tiene dos shows de Charly García: Say No More en el Luna Park y Clics Modernos.
+  await expect(conversation.getByRole("listitem").last()).toContainText(/Luna Park|Say No More|Clics Modernos/);
 });

@@ -316,7 +316,7 @@ export const swaggerSpec = {
         tags: ["agent"],
         summary: "Preguntarle al asistente de la cartelera",
         description:
-          "Agente con Vercel AI SDK y Gemini. Consulta artistas activos con herramientas (`searchArtists`, `getArtistDetail`) y no inventa datos. Máximo 10 pedidos por minuto por IP.",
+          "Agente con Vercel AI SDK y Gemini. Consulta artistas y recitales activos con herramientas (`searchArtists`, `getArtistDetail`, `searchEvents`) y no inventa datos. Máximo 10 pedidos por minuto por IP.",
         parameters: [
           {
             name: "body",

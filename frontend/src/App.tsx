@@ -6,6 +6,7 @@ import AdminHome from "./pages/admin/AdminHome";
 import AdminUserSessions from "./pages/admin/AdminUserSessions";
 import AdminUsers from "./pages/admin/AdminUsers";
 import ArtistDetail from "./pages/ArtistDetail";
+import Assistant from "./pages/Assistant";
 import Artists from "./pages/Artists";
 import EventDetail from "./pages/EventDetail";
 import Home from "./pages/Home";
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="events/:id" element={<EventDetail />} />
         <Route path="artists" element={<Artists />} />
         <Route path="artists/:id" element={<ArtistDetail />} />
+        <Route path="asistente" element={<Assistant />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
