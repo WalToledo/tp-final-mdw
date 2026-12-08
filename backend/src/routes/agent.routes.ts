@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { Artist } from "../models/artist.model.js";
+import { Event } from "../models/event.model.js";
 import { GENRES } from "../schemas/artist.schema.js";
 import { HttpError } from "../utils/httpError.js";
 
@@ -15,7 +16,7 @@ const MODEL_ID = "gemini-flash-lite-latest";
 
 const SYSTEM = `Sos el asistente de "Recitales", una cartelera de recitales en Argentina.
 Respondé siempre en español rioplatense, breve y claro.
-Hablá solo de la cartelera: artistas y sus recitales. Si te preguntan otra cosa, decí amablemente que solo podés ayudar con eso.
+Hablá solo de la cartelera: artistas y sus recitales (fechas, precios de las entradas y si están agotadas). Si te preguntan otra cosa, decí amablemente que solo podés ayudar con eso.
 En los datos, debutYear es el año en que el artista empezó su carrera e international indica si es extranjero.
 Usá las herramientas para obtener los datos y no inventes artistas, fechas ni precios: si una herramienta no devuelve resultados, decilo.`;
 
@@ -33,7 +34,7 @@ const bodySchema = z.object({
 
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Herramientas de Walter (artists). Francisco suma searchEvents en PR-28.
+// Herramientas de Walter (artists); searchEvents es de Francisco (events).
 // Mismo criterio que la vista pública: solo registros activos.
 export const artistTools = {
   searchArtists: tool({
@@ -67,6 +68,46 @@ export const artistTools = {
       if (!artist) return { error: "No existe un artista activo con ese id" };
       const { _id, name, genre, debutYear, international } = artist;
       return { id: String(_id), name, genre, debutYear, international, profileUrl: `/artists/${String(_id)}` };
+    },
+  }),
+};
+
+// Herramienta de Francisco (events): recitales activos y futuros, con filtros combinables.
+export const eventTools = {
+  searchEvents: tool({
+    description:
+      "Busca recitales activos de la cartelera por artista (nombre parcial), género del artista y rango de fechas. Sin fechas devuelve los próximos.",
+    inputSchema: z.object({
+      artistName: z.string().optional().describe("Parte del nombre del artista"),
+      genre: z.enum(GENRES).optional().describe("Género musical del artista"),
+      from: z.string().optional().describe("Fecha desde, ISO 8601 (YYYY-MM-DD). Por defecto, hoy."),
+      to: z.string().optional().describe("Fecha hasta, ISO 8601 (YYYY-MM-DD), inclusive."),
+    }),
+    execute: async ({ artistName, genre, from, to }) => {
+      const filter: Record<string, unknown> = { active: true };
+      if (artistName || genre) {
+        const artistFilter: Record<string, unknown> = { active: true };
+        if (artistName) artistFilter.name = { $regex: escapeRegex(artistName), $options: "i" };
+        if (genre) artistFilter.genre = genre;
+        filter.artist = { $in: await Artist.find(artistFilter).distinct("_id") };
+      }
+      const start = from ? new Date(from) : new Date();
+      // "to" llega como día: se incluye completo hasta las 23:59 (hora argentina, UTC-3).
+      const end = to ? new Date(`${to.slice(0, 10)}T23:59:59-03:00`) : undefined;
+      if (Number.isNaN(start.getTime()) || (end && Number.isNaN(end.getTime()))) return { error: "Fecha inválida" };
+      filter.date = { $gte: start, ...(end && { $lte: end }) };
+
+      const events = await Event.find(filter).sort({ date: 1 }).limit(20).populate<{ artist: { name: string; genre: string } }>("artist", "name genre").lean();
+      return events.map(({ _id, name, date, ticketPrice, soldOut, artist }) => ({
+        id: String(_id),
+        name,
+        date: date.toISOString(),
+        ticketPrice,
+        soldOut,
+        artist: artist.name,
+        genre: artist.genre,
+        detailUrl: `/events/${String(_id)}`,
+      }));
     },
   }),
 };
@@ -105,9 +146,10 @@ agentRouter.post("/", rateLimit, async (req, res) => {
   try {
     const { text } = await generateText({
       model: createGoogleGenerativeAI({ apiKey })(MODEL_ID),
-      system: SYSTEM,
+      // La fecha de hoy le permite resolver "este mes" o "el finde" a un rango concreto.
+      system: `${SYSTEM}\nHoy es ${new Date().toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", dateStyle: "full" })}. Las fechas de los recitales están en UTC: mostralas en hora argentina (UTC-3).`,
       messages,
-      tools: artistTools,
+      tools: { ...artistTools, ...eventTools },
       stopWhen: isStepCount(5),
       maxRetries: 1,
       // Corta antes que el límite de la función de Vercel, así el catch alcanza a responder 503.

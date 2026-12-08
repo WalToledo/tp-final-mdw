@@ -31,7 +31,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: `npx vite --port ${webPort} --strictPort`,
+      command: `npx vite --port ${webPort} --strictPort --bypass-lock`,
       url: `http://localhost:${webPort}`,
       env: { VITE_DEV_API_TARGET: `http://localhost:${apiPort}` },
       reuseExistingServer: false,

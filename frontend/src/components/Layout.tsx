@@ -37,6 +37,9 @@ export default function Layout() {
           <NavLink to="/artists" className="nav-link">
             Artistas
           </NavLink>
+          <NavLink to="/asistente" className="nav-link">
+            Asistente
+          </NavLink>
           {/* Mientras se consulta la sesión no se muestra nada, para no parpadear "Ingresar". */}
           {!isLoading &&
             (me ? (
