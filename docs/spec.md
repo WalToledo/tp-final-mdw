@@ -104,7 +104,7 @@ Los seis opcionales forman parte del alcance comprometido: sin ellos no se llega
 
 | ID | Opcional | Alcance | PRs (Walter / Francisco) | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|
-| OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. |  |
+| OPT-PAG | Paginación | Individual (por modelo) | PR-17 / PR-18 | `GET /api/<recurso>?page=&limit=` devuelve página y total; el listado del frontend tiene controles de página. | Walter ✅ (`artists`); falta Francisco (`events`). |
 | OPT-SES | Panel de sesiones y permisos | Grupal | PR-19 / PR-20 | El admin lista usuarios, cambia roles y consulta o revoca sesiones activas. |  |
 | OPT-SWG | API documentada con Swagger **2.0** | Grupal | PR-21 / PR-22 | Especificación de todos los endpoints servida desde el backend en `/api/docs`. Ojo: 2.0, no OpenAPI 3. |  |
 | OPT-IMG | Imágenes en almacenamiento externo | Individual (por modelo) | PR-23 / PR-24 | Subida a Vercel Blob; en la base solo se guarda la URL. |  |

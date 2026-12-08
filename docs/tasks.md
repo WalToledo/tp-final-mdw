@@ -112,7 +112,7 @@ Plan de 5 días: del viernes 4/12 al martes 8/12/2026. El correo de entrega sale
 
 | PR | Responsable | Opcional | Contenido | Estado |
 |---|---|---|---|---|
-| PR-17 | Walter | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ items, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. |  |
+| PR-17 | Walter | OPT-PAG | Paginación en `artists`: backend `?page=&limit=` con `{ data, page, limit, total, totalPages }` y componente `Pagination` en el listado público y en el admin. | ✅ |
 | PR-18 | Francisco | OPT-PAG | Paginación en `events`, reutilizando `Pagination`. |  |
 | PR-19 | Walter | OPT-SES | Plugin `admin` del cliente (`adminClient`) + pantalla `/admin/users`: listar usuarios (paginado) y cambiar rol `user`/`admin` con confirmación. |  |
 | PR-20 | Francisco | OPT-SES | Pantalla de sesiones de un usuario (`/admin/users/:id/sessions`): listar sesiones activas y revocar una o todas, con `ConfirmModal`. |  |
