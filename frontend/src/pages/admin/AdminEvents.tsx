@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import ConfirmModal from "../../components/ConfirmModal";
+import Pagination from "../../components/Pagination";
 import { apiErrorMessage } from "../../features/artists/artistsApi";
 import EventForm from "../../features/events/EventForm";
 import {
@@ -21,7 +22,13 @@ type Pending = { kind: "deactivate" | "delete"; event: Event } | null;
 const actionClass = "table-action";
 
 export default function AdminEvents() {
-  const { data: events, isLoading, error } = useGetEventsQuery({ includeInactive: true });
+  const [page, setPage] = useState(1);
+  const { data, isLoading, error } = useGetEventsQuery({ includeInactive: true, page, limit: 10 });
+  const events = data?.data;
+  // Si se elimina el último recital de la última página, vuelve a la anterior.
+  useEffect(() => {
+    if (data && data.totalPages > 0 && page > data.totalPages) setPage(data.totalPages);
+  }, [data, page]);
   const [createEvent] = useCreateEventMutation();
   const [updateEvent] = useUpdateEventMutation();
   const [setActive, { isLoading: togglingActive }] = useSetEventActiveMutation();
@@ -179,6 +186,7 @@ export default function AdminEvents() {
           </table>
         </div>
       )}
+      {data && <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />}
 
       <ConfirmModal
         open={!!pending}

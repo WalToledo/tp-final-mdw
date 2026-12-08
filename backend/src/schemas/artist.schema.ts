@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginationQuerySchema } from "./pagination.schema.js";
 
 export const GENRES = ["rock", "pop", "electronica", "folklore", "urbano", "jazz", "otro"] as const;
 
@@ -22,19 +23,8 @@ export const createArtistSchema = z.object({
 
 export const updateArtistSchema = createArtistSchema.partial();
 
-export const listArtistsQuerySchema = z.object({
+export const listArtistsQuerySchema = paginationQuerySchema.extend({
   genre: genre.optional(),
   q: z.string().trim().optional(),
   includeInactive: z.enum(["true", "false"], { error: "includeInactive debe ser true o false" }).optional(),
-  page: z.coerce
-    .number({ error: "page debe ser un número" })
-    .int("page debe ser un número entero")
-    .min(1, "page debe ser 1 o mayor")
-    .default(1),
-  limit: z.coerce
-    .number({ error: "limit debe ser un número" })
-    .int("limit debe ser un número entero")
-    .min(1, "limit debe ser 1 o mayor")
-    .max(50, "limit no puede superar 50")
-    .default(10),
 });

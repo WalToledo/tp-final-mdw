@@ -1,5 +1,5 @@
 import { api } from "../../app/api";
-import type { Artist } from "../artists/artistsApi";
+import type { Artist, Paginated } from "../artists/artistsApi";
 
 export type Event = {
   _id: string;
@@ -24,13 +24,12 @@ export type EventInput = {
   artist: string;
 };
 
-type ListParams = { includeInactive?: boolean; artist?: string; from?: string; to?: string };
+type ListParams = { includeInactive?: boolean; artist?: string; from?: string; to?: string; page?: number; limit?: number };
 
 const eventsApi = api.injectEndpoints({
   endpoints: (build) => ({
-    getEvents: build.query<Event[], ListParams | void>({
+    getEvents: build.query<Paginated<Event>, ListParams | void>({
       query: (params) => ({ url: "/events", params: params ?? undefined }),
-      transformResponse: (res: { data: Event[] }) => res.data,
       // También "Artist": cada evento trae el artista populado, y editarlo cambia lo que se muestra.
       providesTags: ["Event", "Artist"],
     }),

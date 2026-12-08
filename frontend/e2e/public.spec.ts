@@ -11,9 +11,17 @@ test("la cartelera muestra los recitales y abre el detalle con su artista", asyn
 
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: /la cartelera de la ciudad/i })).toBeVisible();
-  await expect(main.getByRole("listitem")).toHaveCount(11);
+  // 11 recitales del seed, 10 por página.
+  const pagination = main.getByRole("navigation", { name: "Paginación" });
+  await expect(main.getByRole("listitem")).toHaveCount(10);
+  await expect(pagination.getByText(/^Página 1 de 2$/)).toBeVisible();
   await expect(main.getByText("Agotado", { exact: true })).toHaveCount(2);
   await expect(main.getByRole("heading", { name: charlyEvent })).toBeVisible();
+
+  await pagination.getByRole("button", { name: /Siguiente/i }).click();
+  await expect(main.getByRole("listitem")).toHaveCount(1);
+  await expect(main.getByRole("heading", { name: /Clics Modernos aniversario/ })).toBeVisible();
+  await pagination.getByRole("button", { name: /Anterior/i }).click();
 
   await main.getByRole("link", { name: /Tributo a Cerati/ }).click();
   await expect(page).toHaveURL(/\/events\/[a-f0-9]{24}$/i);
