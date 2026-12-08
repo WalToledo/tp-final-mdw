@@ -1,0 +1,307 @@
+// Especificación Swagger 2.0 de la API, escrita a mano (OPT-SWG). Se sirve en /api/docs.json
+// y la muestra /api/docs. Al agregar o cambiar un endpoint, actualizar su entrada acá.
+import { GENRES } from "../schemas/artist.schema.js";
+
+const ref = (name: string) => ({ $ref: `#/definitions/${name}` });
+
+const errors = {
+  400: { description: "Datos inválidos: un mensaje por campo en `details`.", schema: ref("ValidationError") },
+  401: { description: "No hay sesión iniciada.", schema: ref("Error") },
+  403: { description: "La sesión no tiene rol `admin`.", schema: ref("Error") },
+  404: { description: "El recurso no existe (o está inactivo y quien pide no es admin).", schema: ref("Error") },
+  409: { description: "La operación entra en conflicto con el estado del recurso.", schema: ref("Error") },
+};
+
+const idParam = { name: "id", in: "path", required: true, type: "string", description: "ObjectId de MongoDB (24 caracteres hexadecimales)." };
+const withSession = [{ sessionCookie: [] }];
+
+export const swaggerSpec = {
+  swagger: "2.0",
+  info: {
+    title: "Recitales API",
+    version: "1.0.0",
+    description: [
+      "API REST de la cartelera de recitales (TP Final MDW 2026).",
+      "",
+      "**Autenticación:** sesión por cookie de Better Auth. Para probar endpoints protegidos desde esta página,",
+      "abrila desde el frontend (`https://recitales.vercel.app/api/docs`), iniciá sesión con",
+      "`POST /auth/sign-in/email` y el navegador manda la cookie solo en los pedidos siguientes.",
+      "",
+      "**Errores:** siempre con la forma `{ error, details? }`.",
+    ].join("\n"),
+  },
+  basePath: "/api",
+  consumes: ["application/json"],
+  produces: ["application/json"],
+  tags: [
+    { name: "health", description: "Estado de la API y de la base." },
+    { name: "auth", description: "Registro, inicio y cierre de sesión (Better Auth)." },
+    { name: "artists", description: "Artistas. Lectura pública; escritura solo admin." },
+  ],
+  securityDefinitions: {
+    sessionCookie: {
+      type: "apiKey",
+      in: "header",
+      name: "Cookie",
+      description: "Cookie de sesión `better-auth.session_token`. La pone el navegador después de iniciar sesión.",
+    },
+  },
+  paths: {
+    "/health": {
+      get: {
+        tags: ["health"],
+        summary: "Estado de la API y de la conexión a MongoDB Atlas",
+        responses: {
+          200: { description: "API y base funcionando.", schema: ref("Health") },
+          503: { description: "La API responde pero la base no está disponible.", schema: ref("Health") },
+        },
+      },
+    },
+    "/auth/sign-up/email": {
+      post: {
+        tags: ["auth"],
+        summary: "Registrar un usuario (queda con rol `user`)",
+        parameters: [
+          {
+            name: "body",
+            in: "body",
+            required: true,
+            schema: {
+              type: "object",
+              required: ["name", "email", "password"],
+              properties: {
+                name: { type: "string", example: "Ana Pérez" },
+                email: { type: "string", format: "email", example: "ana@example.com" },
+                password: { type: "string", format: "password", minLength: 8 },
+              },
+            },
+          },
+        ],
+        responses: {
+          200: { description: "Usuario creado; también inicia la sesión.", schema: ref("AuthResponse") },
+          422: { description: "El email ya está registrado.", schema: ref("AuthError") },
+        },
+      },
+    },
+    "/auth/sign-in/email": {
+      post: {
+        tags: ["auth"],
+        summary: "Iniciar sesión con email y contraseña",
+        parameters: [
+          {
+            name: "body",
+            in: "body",
+            required: true,
+            schema: {
+              type: "object",
+              required: ["email", "password"],
+              properties: {
+                email: { type: "string", format: "email" },
+                password: { type: "string", format: "password" },
+              },
+            },
+          },
+        ],
+        responses: {
+          200: { description: "Sesión iniciada; la respuesta setea la cookie de sesión.", schema: ref("AuthResponse") },
+          401: { description: "Email o contraseña incorrectos (`INVALID_EMAIL_OR_PASSWORD`).", schema: ref("AuthError") },
+          403: { description: "El pedido viene de un origen no permitido (`INVALID_ORIGIN`).", schema: ref("AuthError") },
+        },
+      },
+    },
+    "/auth/sign-out": {
+      post: {
+        tags: ["auth"],
+        summary: "Cerrar la sesión actual",
+        security: withSession,
+        responses: { 200: { description: "Sesión cerrada; la cookie se borra." } },
+      },
+    },
+    "/auth/get-session": {
+      get: {
+        tags: ["auth"],
+        summary: "Sesión actual (o `null` si no hay)",
+        responses: { 200: { description: "La sesión con su usuario, o `null`." } },
+      },
+    },
+    "/me": {
+      get: {
+        tags: ["auth"],
+        summary: "Usuario de la sesión actual",
+        security: withSession,
+        responses: {
+          200: { description: "Usuario autenticado.", schema: { type: "object", properties: { user: ref("User") } } },
+          401: errors[401],
+        },
+      },
+    },
+    "/artists": {
+      get: {
+        tags: ["artists"],
+        summary: "Listar artistas (paginado)",
+        description: "Por defecto solo los activos, ordenados por nombre.",
+        parameters: [
+          { name: "page", in: "query", type: "integer", minimum: 1, default: 1 },
+          { name: "limit", in: "query", type: "integer", minimum: 1, maximum: 50, default: 10 },
+          { name: "genre", in: "query", type: "string", enum: [...GENRES] },
+          { name: "q", in: "query", type: "string", description: "Búsqueda por nombre, sin distinguir mayúsculas." },
+          {
+            name: "includeInactive",
+            in: "query",
+            type: "string",
+            enum: ["true", "false"],
+            description: "Solo admin: incluye los dados de baja. Sin sesión → 401; con rol `user` → 403.",
+          },
+        ],
+        responses: { 200: { description: "Una página de artistas.", schema: ref("ArtistPage") }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+      post: {
+        tags: ["artists"],
+        summary: "Crear un artista (admin)",
+        security: withSession,
+        parameters: [{ name: "body", in: "body", required: true, schema: ref("ArtistInput") }],
+        responses: { 201: { description: "Artista creado.", schema: ref("Artist") }, 400: errors[400], 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/artists/{id}": {
+      get: {
+        tags: ["artists"],
+        summary: "Detalle de un artista",
+        parameters: [idParam],
+        responses: { 200: { description: "El artista.", schema: ref("Artist") }, 400: errors[400], 404: errors[404] },
+      },
+      patch: {
+        tags: ["artists"],
+        summary: "Editar un artista (admin)",
+        description: "Todos los campos son opcionales; se validan igual que en el alta.",
+        security: withSession,
+        parameters: [idParam, { name: "body", in: "body", required: true, schema: ref("ArtistUpdate") }],
+        responses: {
+          200: { description: "Artista actualizado.", schema: ref("Artist") },
+          400: errors[400],
+          401: errors[401],
+          403: errors[403],
+          404: errors[404],
+        },
+      },
+      delete: {
+        tags: ["artists"],
+        summary: "Eliminar definitivamente un artista (admin)",
+        description: "Solo si ya está inactivo y no tiene eventos asociados.",
+        security: withSession,
+        parameters: [idParam],
+        responses: {
+          204: { description: "Artista eliminado." },
+          401: errors[401],
+          403: errors[403],
+          404: errors[404],
+          409: { description: "El artista sigue activo o tiene eventos asociados.", schema: ref("Error") },
+        },
+      },
+    },
+    "/artists/{id}/deactivate": {
+      patch: {
+        tags: ["artists"],
+        summary: "Baja lógica de un artista (admin)",
+        description: "Deja de verse en la vista pública; se puede reactivar.",
+        security: withSession,
+        parameters: [idParam],
+        responses: { 200: { description: "Artista inactivo.", schema: ref("Artist") }, 401: errors[401], 403: errors[403], 404: errors[404] },
+      },
+    },
+    "/artists/{id}/activate": {
+      patch: {
+        tags: ["artists"],
+        summary: "Reactivar un artista (admin)",
+        security: withSession,
+        parameters: [idParam],
+        responses: { 200: { description: "Artista activo.", schema: ref("Artist") }, 401: errors[401], 403: errors[403], 404: errors[404] },
+      },
+    },
+  },
+  definitions: {
+    Error: { type: "object", required: ["error"], properties: { error: { type: "string", example: "El artista no existe" } } },
+    ValidationError: {
+      type: "object",
+      properties: {
+        error: { type: "string", example: "Datos inválidos" },
+        details: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { field: { type: "string", example: "name" }, message: { type: "string", example: "El nombre es obligatorio" } },
+          },
+        },
+      },
+    },
+    AuthError: {
+      type: "object",
+      properties: { message: { type: "string" }, code: { type: "string", example: "INVALID_EMAIL_OR_PASSWORD" } },
+    },
+    Health: {
+      type: "object",
+      properties: {
+        status: { type: "string", enum: ["ok", "error"] },
+        db: { type: "string", enum: ["connected", "disconnected"] },
+        readyState: { type: "integer", example: 1 },
+      },
+    },
+    User: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        email: { type: "string", format: "email" },
+        role: { type: "string", enum: ["user", "admin"] },
+        image: { type: "string" },
+      },
+    },
+    AuthResponse: { type: "object", properties: { token: { type: "string" }, user: ref("User") } },
+    ArtistInput: {
+      type: "object",
+      required: ["name", "genre", "debutYear"],
+      properties: {
+        name: { type: "string", minLength: 2, maxLength: 100, example: "Charly García" },
+        genre: { type: "string", enum: [...GENRES], example: "rock" },
+        debutYear: { type: "integer", minimum: 1900, description: "No puede ser un año futuro.", example: 1982 },
+        international: { type: "boolean", default: false },
+        imageUrl: { type: "string", format: "uri" },
+      },
+    },
+    ArtistUpdate: {
+      type: "object",
+      description: "Los mismos campos que ArtistInput, todos opcionales.",
+      properties: {
+        name: { type: "string", minLength: 2, maxLength: 100 },
+        genre: { type: "string", enum: [...GENRES] },
+        debutYear: { type: "integer", minimum: 1900 },
+        international: { type: "boolean" },
+        imageUrl: { type: "string", format: "uri" },
+      },
+    },
+    Artist: {
+      type: "object",
+      properties: {
+        _id: { type: "string", example: "6b14d7aaf0530e4e524c046b" },
+        name: { type: "string" },
+        genre: { type: "string", enum: [...GENRES] },
+        debutYear: { type: "integer" },
+        international: { type: "boolean" },
+        imageUrl: { type: "string" },
+        active: { type: "boolean" },
+        createdAt: { type: "string", format: "date-time" },
+        updatedAt: { type: "string", format: "date-time" },
+      },
+    },
+    ArtistPage: {
+      type: "object",
+      properties: {
+        data: { type: "array", items: ref("Artist") },
+        page: { type: "integer", example: 1 },
+        limit: { type: "integer", example: 10 },
+        total: { type: "integer", example: 10 },
+        totalPages: { type: "integer", example: 1 },
+      },
+    },
+  },
+};
