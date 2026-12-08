@@ -51,3 +51,29 @@ test("el rol user no puede subir imágenes", async ({ browser }) => {
   expect(res.status()).toBe(403);
   await page.close();
 });
+
+test("sube el póster del recital a Vercel Blob y se ve en la cartelera (OPT-IMG)", async ({ page }) => {
+  await page.goto("/admin/events");
+  await page.getByRole("button", { name: "+ Nuevo recital", exact: true }).click();
+
+  const name = unique("Recital Póster");
+  const date = new Date();
+  date.setDate(date.getDate() + 3);
+  await page.getByLabel("Nombre", { exact: true }).fill(name);
+  await page.getByLabel("Artista", { exact: true }).selectOption({ label: "Gustavo Cerati" });
+  await page.getByLabel("Fecha y hora", { exact: true }).fill(`${date.toLocaleDateString("sv-SE")}T21:00`);
+  await page.getByLabel("Subir póster").setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: PNG });
+
+  const urlField = page.getByRole("textbox", { name: /Póster/ });
+  await expect(urlField).toHaveValue(/^https:\/\/.+\.blob\.vercel-storage\.com\/events\/poster-.+\.png$/, {
+    timeout: 20_000,
+  });
+  const posterUrl = await urlField.inputValue();
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+
+  const row = page.getByRole("row").filter({ has: page.getByRole("cell", { name, exact: true }) });
+  await expect(row.locator("img")).toHaveAttribute("src", posterUrl);
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: new RegExp(name) }).getByRole("img")).toHaveAttribute("src", posterUrl);
+});
