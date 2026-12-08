@@ -9,7 +9,9 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   }`;
 
 export default function Layout() {
-  const { data: me, isLoading } = useGetMeQuery();
+  const { data, isLoading, isError } = useGetMeQuery();
+  // Tras cerrar sesión, RTK Query conserva el último usuario en `data`: el 401 manda.
+  const me = isError ? undefined : data;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -36,9 +38,11 @@ export default function Layout() {
           {!isLoading &&
             (me ? (
               <>
-                <NavLink to="/admin" className={linkClass}>
-                  Admin
-                </NavLink>
+                {me.user.role === "admin" && (
+                  <NavLink to="/admin" className={linkClass}>
+                    Admin
+                  </NavLink>
+                )}
                 <button
                   type="button"
                   onClick={logout}
