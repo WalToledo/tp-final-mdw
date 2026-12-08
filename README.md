@@ -36,8 +36,6 @@ La consigna acredita cada opcional por la autoría de los PRs. Cada integrante i
 | Login con Google | [#18](https://github.com/WalToledo/tp-final-mdw/pull/18) proveedor en el backend | [#31](https://github.com/WalToledo/tp-final-mdw/pull/31) botón en login y registro |
 | Agente LLM | [#26](https://github.com/WalToledo/tp-final-mdw/pull/26) endpoint y herramientas de artistas | [#36](https://github.com/WalToledo/tp-final-mdw/pull/36) herramienta `searchEvents` y chat `/asistente` |
 
-Otros PRs de Walter: tests end-to-end con Playwright ([#22](https://github.com/WalToledo/tp-final-mdw/pull/22)) y pulido visual del frontend ([#28](https://github.com/WalToledo/tp-final-mdw/pull/28)).
-
 ## Stack tecnológico
 
 | Capa | Tecnología |
