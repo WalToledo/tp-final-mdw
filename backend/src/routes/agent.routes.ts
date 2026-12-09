@@ -18,7 +18,16 @@ const SYSTEM = `Sos el asistente de "Recitales", una cartelera de recitales en A
 Respondé siempre en español rioplatense, breve y claro.
 Hablá solo de la cartelera: artistas y sus recitales (fechas, precios de las entradas y si están agotadas). Si te preguntan otra cosa, decí amablemente que solo podés ayudar con eso.
 En los datos, debutYear es el año en que el artista empezó su carrera e international indica si es extranjero.
-Usá las herramientas para obtener los datos y no inventes artistas, fechas ni precios: si una herramienta no devuelve resultados, decilo.`;
+Usá las herramientas para obtener los datos y no inventes artistas, fechas ni precios: si una herramienta no devuelve resultados, decilo.
+El chat muestra texto plano: no uses Markdown (nada de asteriscos, numerales ni negritas). Para listas, empezá cada renglón con un guion.`;
+
+// El chat muestra texto plano: si el modelo igual manda Markdown, se limpia para que no aparezcan asteriscos.
+export const toPlainText = (text: string) =>
+  text
+    .replace(/\*\*(.+?)\*\*|__(.+?)__/g, "$1$2")
+    .replace(/^(\s*)[*•]\s+/gm, "$1- ")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/(^|[^*\w])\*(\S[^*\n]*?)\*(?!\w)/g, "$1$2");
 
 const bodySchema = z.object({
   messages: z
@@ -155,7 +164,7 @@ agentRouter.post("/", rateLimit, async (req, res) => {
       // Corta antes que el límite de la función de Vercel, así el catch alcanza a responder 503.
       abortSignal: AbortSignal.timeout(25_000),
     });
-    res.json({ reply: text || "No encontré una respuesta para eso. ¿Probás preguntarlo de otra forma?" });
+    res.json({ reply: toPlainText(text) || "No encontré una respuesta para eso. ¿Probás preguntarlo de otra forma?" });
   } catch (err) {
     // Fallas del proveedor (cuota, key inválida, caída) → 503; el detalle queda en el log, no en la respuesta.
     console.error("Error del agente LLM:", err instanceof Error ? err.message : err);
