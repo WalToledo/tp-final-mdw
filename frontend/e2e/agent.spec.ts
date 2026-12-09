@@ -20,6 +20,8 @@ test("el agente responde con artistas reales de la base", async ({ request }) =>
   const { reply } = await res.json();
   // El seed tiene a Charly García como artista de rock nacional.
   expect(reply).toContain("Charly García");
+  // El chat muestra texto plano: la respuesta no puede traer Markdown.
+  expect(reply).not.toContain("**");
 });
 
 test("el chat /asistente responde con recitales reales de la base (searchEvents)", async ({ page }) => {
