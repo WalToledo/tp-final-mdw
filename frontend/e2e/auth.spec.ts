@@ -126,6 +126,10 @@ test("login y registro ofrecen ingresar con Google y el error del flujo se muest
   await page.goto("/login?error=access_denied");
   await expect(page.getByRole("alert")).toContainText("No se pudo ingresar con Google");
 
+  // Si el email ya tiene cuenta con contraseña, Better Auth no la vincula sola (account_not_linked).
+  await page.goto("/login?error=account_not_linked");
+  await expect(page.getByRole("alert")).toHaveText("Este email ya está registrado con contraseña. Ingresá con tu email y contraseña.");
+
   // El botón arranca el flujo OAuth y redirige a Google (interceptado: no se sale a internet).
   await page.route("https://accounts.google.com/**", (route) => route.fulfill({ body: "google" }));
   await page.getByRole("button", { name: "Ingresar con Google" }).click();

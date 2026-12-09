@@ -52,7 +52,9 @@ export default function Login() {
 
       {googleError && (
         <p role="alert" className="notice-error">
-          No se pudo ingresar con Google ({googleError}). Probá de nuevo o usá tu email.
+          {googleError === "account_not_linked"
+            ? "Este email ya está registrado con contraseña. Ingresá con tu email y contraseña."
+            : `No se pudo ingresar con Google (${googleError}). Probá de nuevo o usá tu email.`}
         </p>
       )}
 
