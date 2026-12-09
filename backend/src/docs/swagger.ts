@@ -36,6 +36,7 @@ export const swaggerSpec = {
   tags: [
     { name: "health", description: "Estado de la API y de la base." },
     { name: "auth", description: "Registro, inicio y cierre de sesión (Better Auth)." },
+    { name: "admin", description: "Usuarios, roles y sesiones (plugin admin de Better Auth, solo admin)." },
     { name: "artists", description: "Artistas. Lectura pública; escritura solo admin." },
     { name: "events", description: "Recitales. Lectura pública; escritura solo admin." },
     { name: "uploads", description: "Imágenes en Vercel Blob (solo admin)." },
@@ -136,6 +137,153 @@ export const swaggerSpec = {
           200: { description: "Usuario autenticado.", schema: { type: "object", properties: { user: ref("User") } } },
           401: errors[401],
         },
+      },
+    },
+    "/auth/sign-in/social": {
+      post: {
+        tags: ["auth"],
+        summary: "Iniciar sesión con Google",
+        description: "Devuelve la URL de Google a la que el navegador tiene que ir. Al volver, Google llama a `/auth/callback/google`.",
+        parameters: [
+          {
+            name: "body",
+            in: "body",
+            required: true,
+            schema: {
+              type: "object",
+              required: ["provider"],
+              properties: {
+                provider: { type: "string", enum: ["google"] },
+                callbackURL: { type: "string", example: "/" },
+                errorCallbackURL: { type: "string", example: "/login" },
+              },
+            },
+          },
+        ],
+        responses: {
+          200: { description: "URL de Google para continuar.", schema: { type: "object", properties: { url: { type: "string" }, redirect: { type: "boolean" } } } },
+          400: { description: "Proveedor no configurado o cuerpo inválido.", schema: ref("Error") },
+        },
+      },
+    },
+    "/auth/callback/google": {
+      get: {
+        tags: ["auth"],
+        summary: "Callback de Google (lo llama Google, no el cliente)",
+        description: "Crea la sesión (y el usuario con rol `user` si es nuevo) y redirige a `callbackURL`.",
+        parameters: [
+          { name: "code", in: "query", type: "string", description: "Código de autorización de Google." },
+          { name: "state", in: "query", type: "string", description: "Estado generado al iniciar el flujo." },
+        ],
+        responses: { 302: { description: "Redirección al frontend con la sesión iniciada, o a `errorCallbackURL`." } },
+      },
+    },
+    "/auth/admin/list-users": {
+      get: {
+        tags: ["admin"],
+        summary: "Listar usuarios (paginado y con búsqueda)",
+        security: withSession,
+        parameters: [
+          { name: "limit", in: "query", type: "integer", description: "Cantidad por página." },
+          { name: "offset", in: "query", type: "integer", description: "Cuántos saltear." },
+          { name: "sortBy", in: "query", type: "string", description: "Campo de orden, por ejemplo `createdAt`." },
+          { name: "sortDirection", in: "query", type: "string", enum: ["asc", "desc"] },
+          { name: "searchValue", in: "query", type: "string", description: "Texto a buscar." },
+          { name: "searchField", in: "query", type: "string", enum: ["email", "name"] },
+          { name: "searchOperator", in: "query", type: "string", enum: ["contains", "starts_with", "ends_with"] },
+        ],
+        responses: {
+          200: { description: "Usuarios y total.", schema: { type: "object", properties: { users: { type: "array", items: ref("User") }, total: { type: "integer" } } } },
+          401: errors[401],
+          403: errors[403],
+        },
+      },
+    },
+    "/auth/admin/get-user": {
+      get: {
+        tags: ["admin"],
+        summary: "Obtener un usuario por id",
+        security: withSession,
+        parameters: [{ name: "id", in: "query", required: true, type: "string" }],
+        responses: { 200: { description: "El usuario.", schema: ref("User") }, 400: { description: "Falta el id.", schema: ref("Error") }, 401: errors[401], 403: errors[403], 404: errors[404] },
+      },
+    },
+    "/auth/admin/set-role": {
+      post: {
+        tags: ["admin"],
+        summary: "Cambiar el rol de un usuario",
+        security: withSession,
+        parameters: [
+          {
+            name: "body",
+            in: "body",
+            required: true,
+            schema: {
+              type: "object",
+              required: ["userId", "role"],
+              properties: { userId: { type: "string" }, role: { type: "string", enum: ["user", "admin"] } },
+            },
+          },
+        ],
+        responses: { 200: { description: "Usuario con el rol nuevo.", schema: { type: "object", properties: { user: ref("User") } } }, 400: { description: "Cuerpo inválido.", schema: ref("Error") }, 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/auth/admin/list-user-sessions": {
+      post: {
+        tags: ["admin"],
+        summary: "Listar las sesiones activas de un usuario",
+        security: withSession,
+        parameters: [
+          { name: "body", in: "body", required: true, schema: { type: "object", required: ["userId"], properties: { userId: { type: "string" } } } },
+        ],
+        responses: {
+          200: {
+            description: "Sesiones del usuario.",
+            schema: {
+              type: "object",
+              properties: {
+                sessions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      token: { type: "string" },
+                      createdAt: { type: "string", format: "date-time" },
+                      expiresAt: { type: "string", format: "date-time" },
+                      ipAddress: { type: "string" },
+                      userAgent: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: "Falta `userId`.", schema: ref("Error") },
+          401: errors[401],
+          403: errors[403],
+        },
+      },
+    },
+    "/auth/admin/revoke-user-session": {
+      post: {
+        tags: ["admin"],
+        summary: "Revocar una sesión",
+        security: withSession,
+        parameters: [
+          { name: "body", in: "body", required: true, schema: { type: "object", required: ["sessionToken"], properties: { sessionToken: { type: "string" } } } },
+        ],
+        responses: { 200: { description: "Sesión revocada.", schema: { type: "object", properties: { success: { type: "boolean" } } } }, 400: { description: "Falta `sessionToken`.", schema: ref("Error") }, 401: errors[401], 403: errors[403] },
+      },
+    },
+    "/auth/admin/revoke-user-sessions": {
+      post: {
+        tags: ["admin"],
+        summary: "Revocar todas las sesiones de un usuario",
+        security: withSession,
+        parameters: [
+          { name: "body", in: "body", required: true, schema: { type: "object", required: ["userId"], properties: { userId: { type: "string" } } } },
+        ],
+        responses: { 200: { description: "Sesiones revocadas.", schema: { type: "object", properties: { success: { type: "boolean" } } } }, 400: { description: "Falta `userId`.", schema: ref("Error") }, 401: errors[401], 403: errors[403] },
       },
     },
     "/artists": {
